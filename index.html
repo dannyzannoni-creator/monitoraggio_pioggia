@@ -1151,7 +1151,7 @@
             <!-- CALCOLATORE PIOGGIA MEDIA PER BACINO / SOTTOBACINO -->
             <div class="basin-calc-bar">
                 <div class="basin-calc-row">
-                    <span style="font-weight: 800; font-size: 13px; color: #1e3a8a;">🏞️ Media Bacino:</span>
+                    <span style="font-weight: 800; font-size: 13px; color: #1e3a8a;"> Media Bacino:</span>
 
                     <div class="basin-search-wrap" id="basin-search-wrap">
                         <input type="text" id="search-bacino-mappa" class="basin-search-input"
@@ -1801,7 +1801,7 @@
                     if (!interactiveMode) return;
                     const nomePol = feature.properties?.BACINO_AGG || 'Bacino';
                     const kmq = feature.properties?.KMQ ? ` (${Math.round(feature.properties.KMQ)} km²)` : '';
-                    layer.bindTooltip(`🏞️ ${nomePol}${kmq}`, { sticky: true, direction: 'top', opacity: 0.94 });
+                    layer.bindTooltip(`${nomePol}${kmq}`, { sticky: true, direction: 'top', opacity: 0.94 });
 
                     layer.on('click', (e) => {
                         L.DomEvent.stopPropagation(e);
@@ -2690,7 +2690,7 @@
                     return `
                     <div class="bsd-item" onclick="selezionaDaRicercaBacini(decodeURIComponent('${bEnc}'), '')">
                         <div>
-                            <div class="bsd-item-title">🏞️ ${escHtml(b.nome)}</div>
+                            <div class="bsd-item-title">${escHtml(b.nome)}</div>
                             <div class="bsd-item-sub">${b.sottobaciniList.length} sottobacini • ${b.stats.count} pluv.${arInfo}</div>
                         </div>
                         <span class="bsd-item-mm">${pluvTxt}</span>
@@ -3122,7 +3122,7 @@
                 <div class="basin-card ${q ? '' : 'collapsed'}" id="${bDomId}">
                     <div class="basin-header" onclick="document.getElementById('${bDomId}').classList.toggle('collapsed')">
                         <div class="basin-header-left">
-                            <div class="basin-name">🏞️ ${escHtml(b.nome)}</div>
+                            <div class="basin-name">${escHtml(b.nome)}</div>
                             <div class="basin-meta">
                                 ${b.sottobaciniList.length} sottobacini • ${b.stats.count} pluviometri${fuoriNote}${b.areal && b.areal.kmq > 0 ? ' • ' + Math.round(b.areal.kmq) + ' km²' : ''} • Max: <b>${hasPluvB ? fmt(b.stats.max) + ' mm' : 'N/D'}</b>${hasPluvB ? ' (' + escHtml(b.stats.maxStaz) + ')' : ''}
                             </div>
