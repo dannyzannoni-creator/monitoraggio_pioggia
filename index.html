@@ -1,0 +1,3474 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    <title>Pioggia Cumulata ER — Bacini e Mappa Interpolata</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Anagrafica ufficiale ARPAE e poligoni bacini estratti in locale -->
+    <script src="bacini_pluviometri.js"></script>
+    <script src="poligoni_bacini.js"></script>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --accent: #0ea5e9;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* TOPBAR */
+        .topbar {
+            background: #0f172a;
+            color: white;
+            padding: 12px 14px 10px 14px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .topbar-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .topbar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .title-block h1 {
+            font-size: 18px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .subtitle {
+            font-size: 11.5px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-top {
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: white;
+            height: 34px;
+            padding: 0 11px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-top.primary {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-top.sim-active {
+            background: #9333ea;
+            border-color: #a855f7;
+        }
+
+        .btn-top.hist-active {
+            background: #d97706;
+            border-color: #f59e0b;
+            color: #ffffff;
+        }
+
+        /* SELETTORE FINESTRA TEMPORALE */
+        .window-bar {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            margin-bottom: 8px;
+        }
+
+        .win-btn {
+            flex: 1;
+            min-width: 64px;
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 7px 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s;
+            white-space: nowrap;
+        }
+
+        .win-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #0f172a;
+        }
+
+        /* NAV TABS */
+        .nav-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: #1e293b;
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: #cbd5e1;
+            border: none;
+            padding: 8px 6px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* CONTENITORE PRINCIPALE */
+        .main-container {
+            max-width: 1120px;
+            margin: 12px auto 34px auto;
+            padding: 0 12px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* BARRA STORICO & REPLAY (ULTIMI 5 GIORNI) */
+        .replay-bar {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(217, 119, 6, 0.08);
+        }
+
+        .replay-bar.visible {
+            display: flex;
+        }
+
+        .replay-top-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .replay-controls-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .replay-badge {
+            font-size: 12px;
+            font-weight: 800;
+            color: #92400e;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .replay-input-dt {
+            padding: 5px 8px;
+            border: 1px solid #f59e0b;
+            border-radius: 7px;
+            font-size: 12.5px;
+            font-weight: 700;
+            background: #ffffff;
+            color: var(--text);
+            outline: none;
+        }
+
+        .replay-select-step {
+            padding: 5px 8px;
+            border: 1px solid #f59e0b;
+            border-radius: 7px;
+            font-size: 12.5px;
+            font-weight: 600;
+            background: #ffffff;
+            color: var(--text);
+            outline: none;
+        }
+
+        .btn-replay {
+            border: 1px solid #d97706;
+            background: #ffffff;
+            color: #92400e;
+            border-radius: 7px;
+            padding: 5px 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-replay:hover {
+            background: #fef3c7;
+        }
+
+        .btn-replay.playing {
+            background: #d97706;
+            color: #ffffff;
+        }
+
+        .btn-replay.live-btn {
+            background: #0f172a;
+            border-color: #0f172a;
+            color: #ffffff;
+        }
+
+        .replay-slider-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #92400e;
+        }
+
+        .replay-slider-row input[type="range"] {
+            flex: 1;
+            accent-color: #d97706;
+            cursor: pointer;
+        }
+
+        /* KPI SUMMARY */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .kpi-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 9px 11px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .kpi-label {
+            font-size: 10.5px;
+            color: var(--muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .kpi-val {
+            font-size: 17px;
+            font-weight: 800;
+            margin-top: 2px;
+            color: var(--text);
+        }
+
+        .kpi-sub {
+            font-size: 11px;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* BARRA CALCOLATORE MEDIA BACINO */
+        .basin-calc-bar {
+            background: white;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 4px rgba(37, 99, 235, 0.06);
+        }
+
+        .basin-calc-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .select-styled {
+            flex: 1;
+            min-width: 165px;
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            background: #f8fafc;
+            color: var(--text);
+            outline: none;
+        }
+
+        /* Ricerca con menu elenco a discesa nel riquadro Media Bacino */
+        .basin-search-wrap {
+            position: relative;
+            flex: 1.15;
+            min-width: 210px;
+        }
+
+        .basin-search-input {
+            width: 100%;
+            padding: 8px 28px 8px 10px;
+            border: 1px solid #93c5fd;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            background: #eff6ff;
+            color: var(--text);
+            outline: none;
+        }
+
+        .basin-search-input:focus {
+            background: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+
+        .basin-search-clear {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+            padding: 2px 5px;
+        }
+
+        .basin-search-dropdown {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border: 1px solid #93c5fd;
+            border-radius: 9px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 1200;
+            display: none;
+        }
+
+        .basin-search-dropdown.open {
+            display: block;
+        }
+
+        .bsd-group-label {
+            padding: 5px 10px;
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: #f1f5f9;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+        }
+
+        .bsd-item {
+            padding: 8px 10px;
+            font-size: 12.5px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bsd-item:hover {
+            background: #eff6ff;
+        }
+
+        .bsd-item-title {
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .bsd-item-sub {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .bsd-item-mm {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #1d4ed8;
+            background: #dbeafe;
+            padding: 2px 6px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .basin-result-panel {
+            margin-top: 10px;
+            padding: 10px 12px;
+            background: #eff6ff;
+            border: 1px solid #93c5fd;
+            border-radius: 9px;
+            display: none;
+        }
+
+        .basin-result-panel.visible {
+            display: block;
+        }
+
+        .basin-result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .basin-result-title {
+            font-weight: 800;
+            font-size: 14.5px;
+            color: #1e3a8a;
+        }
+
+        .basin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .basin-stat-box {
+            background: white;
+            border-radius: 8px;
+            padding: 7px 10px;
+            border: 1px solid #dbeafe;
+        }
+
+        .basin-stat-box.highlight-idw {
+            background: #f0f9ff;
+            border-color: #7dd3fc;
+        }
+
+        .basin-stat-lbl {
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .basin-stat-num {
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 1px;
+        }
+
+        .basin-stat-sub {
+            font-size: 10.5px;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* CONTROLLI MAPPA */
+        .map-controls {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 9px 12px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        .ctrl-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ctrl-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            user-select: none;
+            padding: 3px 6px;
+            border-radius: 6px;
+            transition: background 0.15s;
+        }
+
+        .ctrl-check.select-mode-on {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .opacity-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+
+        .opacity-wrap input[type="range"] {
+            width: 82px;
+            accent-color: var(--primary);
+        }
+
+        /* MAPPA */
+        .map-wrapper {
+            position: relative;
+            background: #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        #map {
+            width: 100%;
+            height: 62vh;
+            min-height: 410px;
+            background: #e2e8f0;
+        }
+
+        .leaflet-tile-pane {
+            z-index: 200 !important;
+        }
+
+        /* Pulsante adattamento zoom sotto + e - */
+        .fit-basins-btn {
+            width: 30px;
+            height: 30px;
+            background: #ffffff;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+            padding: 0;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .fit-basins-btn:hover {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .basemap-toast {
+            position: absolute;
+            left: 10px;
+            bottom: 10px;
+            z-index: 850;
+            background: rgba(15, 23, 42, 0.85);
+            color: #f8fafc;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 7px;
+            display: none;
+            pointer-events: none;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            color: white;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            z-index: 900;
+            font-weight: 700;
+            font-size: 14px;
+            backdrop-filter: blur(2px);
+        }
+
+        .loading-overlay.visible {
+            display: flex;
+        }
+
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #38bdf8;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* LEGENDA */
+        .legend-box {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-top: 10px;
+        }
+
+        .legend-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .legend-bar {
+            height: 14px;
+            border-radius: 7px;
+            width: 100%;
+            border: 1px solid #cbd5e1;
+        }
+
+        .legend-ticks {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            color: #334155;
+            margin-top: 4px;
+        }
+
+        /* BOX VALORI MM COMPATTI AL POSTO DEI PALLINI + NOME PLUVIOMETRO ALL'HOVER */
+        .rain-label-marker {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+        }
+
+        .rain-label-marker:hover {
+            z-index: 99999 !important;
+        }
+
+        .rain-label-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            transform: translate(-50%, -50%);
+            border: 1.2px solid #0f172a;
+            border-radius: 4px;
+            font-size: 9.5px;
+            font-weight: 800;
+            line-height: 1.3;
+            padding: 0px 4px;
+            text-align: center;
+            white-space: nowrap;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease, padding 0.12s ease, font-size 0.12s ease;
+        }
+
+        .rain-label-icon .rl-name {
+            display: none;
+            font-weight: 700;
+        }
+
+        .rain-label-icon.selected-box {
+            border: 1.5px solid #1e3a8a;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.65), 0 2px 5px rgba(0, 0, 0, 0.4);
+        }
+
+        .rain-label-icon.dimmed {
+            opacity: 0.30;
+        }
+
+        .rain-label-marker:hover .rain-label-icon {
+            opacity: 1 !important;
+            font-size: 10.5px;
+            padding: 2px 6px;
+            transform: translate(-50%, -50%) scale(1.18);
+            border-color: #ffffff;
+            box-shadow: 0 0 0 2px #0f172a, 0 6px 14px rgba(0, 0, 0, 0.5);
+        }
+
+        .rain-label-marker:hover .rain-label-icon .rl-name {
+            display: inline;
+        }
+
+        /* PAGINA BACINI & SOTTOBACINI */
+        .basin-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 11px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+        }
+
+        .basin-header {
+            padding: 11px 14px;
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+            flex-wrap: wrap;
+        }
+
+        .basin-header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .basin-name {
+            font-size: 15.5px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .basin-meta {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .basin-header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .basin-body {
+            padding: 10px 12px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .basin-card.collapsed .basin-body {
+            display: none;
+        }
+
+        .subbasin-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .subbasin-header {
+            padding: 9px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            flex-wrap: wrap;
+        }
+
+        .subbasin-name {
+            font-weight: 700;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        .subbasin-body {
+            padding: 8px 10px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .subbasin-card.collapsed .subbasin-body {
+            display: none;
+        }
+
+        /* PAGINA ELENCO */
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        .station-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .station-row {
+            background: white;
+            border: 1px solid var(--border);
+            border-left: 6px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 9px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .st-name {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .st-meta {
+            font-size: 11.5px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .st-basin-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #1d4ed8;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            padding: 1px 6px;
+            border-radius: 5px;
+            margin-top: 3px;
+        }
+
+        .st-arpae-note {
+            color: #b45309;
+            font-weight: 600;
+        }
+
+        .st-right {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+        }
+
+        .mm-badge {
+            font-size: 14px;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 8px;
+            min-width: 74px;
+            text-align: center;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+
+        .avg-pill {
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 8px;
+            white-space: nowrap;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+
+        .vol-pill {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 8px;
+            white-space: nowrap;
+            background: #f0f9ff;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+        }
+
+        .btn-mini {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--text);
+            border-radius: 8px;
+            padding: 6px 9px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-mini.primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        /* MODALE GRAFICO */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 12px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: white;
+            width: 100%;
+            max-width: 680px;
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+        }
+
+        .modal-header {
+            background: #0f172a;
+            color: white;
+            padding: 13px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 14px;
+            overflow-y: auto;
+        }
+
+        .sim-banner {
+            background: #f3e8ff;
+            border: 1px solid #d8b4fe;
+            color: #6b21a8;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .source-note {
+            font-size: 11.5px;
+            color: var(--muted);
+            margin-bottom: 10px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        @media (max-width: 820px) {
+            .basin-stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .kpi-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .kpi-card:last-child {
+                grid-column: span 2;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-header">
+                <div class="title-block">
+                    <h1>🌧️ Pioggia Cumulata ER</h1>
+                    <div class="subtitle" id="status-text">Inizializzazione rete pluviometrica ARPAE...</div>
+                </div>
+                <div class="top-actions">
+                    <button class="btn-top" id="btn-storico" onclick="toggleStorico()">🕒 Storico / Replay</button>
+                    <button class="btn-top" id="btn-simula" onclick="toggleSimulazione()">🧪 Simula</button>
+                    <button class="btn-top primary" onclick="caricaPioggia(false)">🔄 Aggiorna</button>
+                </div>
+            </div>
+
+            <div class="window-bar" id="window-bar">
+                <button class="win-btn" data-win="15m" onclick="cambiaFinestra('15m')">15 min</button>
+                <button class="win-btn active" data-win="1h" onclick="cambiaFinestra('1h')">1 ora</button>
+                <button class="win-btn" data-win="3h" onclick="cambiaFinestra('3h')">3 ore</button>
+                <button class="win-btn" data-win="6h" onclick="cambiaFinestra('6h')">6 ore</button>
+                <button class="win-btn" data-win="12h" onclick="cambiaFinestra('12h')">12 ore</button>
+                <button class="win-btn" data-win="24h" onclick="cambiaFinestra('24h')">24 ore</button>
+                <button class="win-btn" data-win="48h" onclick="cambiaFinestra('48h')">48 ore</button>
+            </div>
+
+            <div class="nav-tabs">
+                <button class="nav-btn active" id="tab-mappa" onclick="cambiaTab('mappa')">🗺️ Mappa</button>
+                <button class="nav-btn" id="tab-bacini" onclick="cambiaTab('bacini')">🏞️ Bacini & Medie</button>
+                <button class="nav-btn" id="tab-elenco" onclick="cambiaTab('elenco')">📋 Stazioni</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="sim-banner" id="sim-banner">
+            <span>🧪 Modalità Simulazione attiva (dati sintetici di prova su coordinate reali ARPAE)</span>
+            <button class="btn-mini" onclick="toggleSimulazione()">Torna ai dati live</button>
+        </div>
+
+        <!-- BARRA STORICO & REPLAY (ULTIMI 5 GIORNI REALI ARPAE) -->
+        <div class="replay-bar" id="replay-bar">
+            <div class="replay-top-row">
+                <span class="replay-badge">
+                    🕒 Storico ARPAE (ultimi 5 gg) • Auto-aggiornamento in pausa
+                </span>
+                <div class="replay-controls-group">
+                    <input type="datetime-local" id="inp-history-dt" class="replay-input-dt"
+                        onchange="onCambiaDataStorico()">
+                    <select id="sel-replay-step" class="replay-select-step" title="Passo di avanzamento Replay"
+                        onchange="onCambiaPassoReplay()">
+                        <option value="15">Passo 15 min</option>
+                        <option value="30">Passo 30 min</option>
+                        <option value="60" selected>Passo 1 ora</option>
+                        <option value="180">Passo 3 ore</option>
+                    </select>
+                    <button type="button" class="btn-replay" title="Passo indietro"
+                        onclick="spostaStorico(-1)">⏮</button>
+                    <button type="button" class="btn-replay" id="btn-replay-play" onclick="togglePlayReplay()">▶
+                        Play</button>
+                    <button type="button" class="btn-replay" title="Passo avanti" onclick="spostaStorico(1)">⏭</button>
+                    <button type="button" class="btn-replay live-btn" onclick="esciDaStorico()">📡 Torna Live</button>
+                </div>
+            </div>
+            <div class="replay-slider-row">
+                <span id="replay-min-lbl">-5 gg</span>
+                <input type="range" id="range-history" min="0" max="480" step="1" value="480"
+                    oninput="onPreviewSliderStorico(this.value)" onchange="onCommitSliderStorico(this.value)">
+                <span id="replay-cur-lbl">Ora</span>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Massimo Regionale</div>
+                <div class="kpi-val" id="kpi-max">-- mm</div>
+                <div class="kpi-sub" id="kpi-max-staz">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Stazioni con Pioggia</div>
+                <div class="kpi-val" id="kpi-rain-count">--</div>
+                <div class="kpi-sub" id="kpi-total-staz">su -- pluviometri attivi</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Media Regionale</div>
+                <div class="kpi-val" id="kpi-avg">-- mm</div>
+                <div class="kpi-sub" id="kpi-window-label">Cumulata 1 ora</div>
+            </div>
+        </div>
+
+        <!-- PAGINA 1: MAPPA INTERPOLATA -->
+        <div id="page-mappa" class="page active">
+
+            <!-- CALCOLATORE PIOGGIA MEDIA PER BACINO / SOTTOBACINO -->
+            <div class="basin-calc-bar">
+                <div class="basin-calc-row">
+                    <span style="font-weight: 800; font-size: 13px; color: #1e3a8a;">🏞️ Media Bacino:</span>
+
+                    <div class="basin-search-wrap" id="basin-search-wrap">
+                        <input type="text" id="search-bacino-mappa" class="basin-search-input"
+                            placeholder="🔍 Cerca bacino o sottobacino..." autocomplete="off"
+                            onfocus="apriDropdownRicercaBacini()" oninput="aggiornaDropdownRicercaBacini()">
+                        <button type="button" id="btn-clear-search-bacino" class="basin-search-clear"
+                            onclick="pulisciRicercaBacini()">✖</button>
+                        <div id="basin-search-dropdown" class="basin-search-dropdown"></div>
+                    </div>
+
+                    <select id="sel-bacino-mappa" class="select-styled" onchange="onCambiaBacinoMappa()">
+                        <option value="">Tutta l'Emilia-Romagna (tutti i bacini)</option>
+                    </select>
+                    <select id="sel-sottobacino-mappa" class="select-styled" onchange="onCambiaSottobacinoMappa()"
+                        disabled>
+                        <option value="">Tutti i sottobacini</option>
+                    </select>
+                    <button class="btn-mini primary" id="btn-zoom-bacino" onclick="zoomSuBacinoSelezionato()"
+                        disabled>🎯 Zoom</button>
+                    <button class="btn-mini" id="btn-reset-bacino" onclick="resetSelezioneBacino()"
+                        style="display:none;">✖ Reset</button>
+                </div>
+
+                <div class="basin-result-panel" id="basin-result-panel">
+                    <div class="basin-result-header">
+                        <div class="basin-result-title" id="basin-res-title">-</div>
+                        <span style="font-size:11.5px; color:#1d4ed8; font-weight:600;" id="basin-res-window">-</span>
+                    </div>
+                    <div class="basin-stats-grid">
+                        <div class="basin-stat-box">
+                            <div class="basin-stat-lbl">Media Pluviometri</div>
+                            <div class="basin-stat-num" id="bres-media">-- mm</div>
+                            <div class="basin-stat-sub" id="bres-count">su -- pluviometri nel poligono</div>
+                        </div>
+                        <div class="basin-stat-box highlight-idw">
+                            <div class="basin-stat-lbl">Media Areale IDW</div>
+                            <div class="basin-stat-num" id="bres-areale">-- mm</div>
+                            <div class="basin-stat-sub" id="bres-areale-sub">pesata su griglia bacino</div>
+                        </div>
+                        <div class="basin-stat-box highlight-idw">
+                            <div class="basin-stat-lbl">Volume Afflusso</div>
+                            <div class="basin-stat-num" id="bres-volume">-- Mm³</div>
+                            <div class="basin-stat-sub" id="bres-volume-sub">milioni di m³</div>
+                        </div>
+                        <div class="basin-stat-box">
+                            <div class="basin-stat-lbl">Picco Massimo</div>
+                            <div class="basin-stat-num" id="bres-max">-- mm</div>
+                            <div class="basin-stat-sub" id="bres-max-staz">-</div>
+                        </div>
+                        <div class="basin-stat-box">
+                            <div class="basin-stat-lbl">Media Area Piovosa</div>
+                            <div class="basin-stat-num" id="bres-media-rain">-- mm</div>
+                            <div class="basin-stat-sub" id="bres-rain-count">-- con pioggia &ge;0,2mm</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTROLLI MAPPA + SFONDO -->
+            <div class="map-controls">
+                <div class="ctrl-group">
+                    <label class="ctrl-check">
+                        <input type="checkbox" id="chk-interp" checked onchange="aggiornaVisibilitaLayer()">
+                        Interpolazione
+                    </label>
+                    <label class="ctrl-check">
+                        <input type="checkbox" id="chk-bacini" checked onchange="aggiornaVisibilitaLayer()">
+                        Confini Bacini
+                    </label>
+                    <label class="ctrl-check" id="lbl-select-bacini"
+                        title="Attiva il click e il passaggio mouse sui poligoni dei bacini">
+                        <input type="checkbox" id="chk-select-bacini" onchange="onToggleSelezioneBacini()">
+                        Seleziona Bacini
+                    </label>
+                    <label class="ctrl-check" title="Mostra o nasconde i riquadri dei valori dei pluviometri in mm">
+                        <input type="checkbox" id="chk-markers" checked onchange="aggiornaVisibilitaLayer()">
+                        Pluviometri
+                    </label>
+                </div>
+                <div class="ctrl-group">
+                    <select id="sel-basemap" class="select-styled"
+                        style="min-width:165px; padding:5px 8px; font-size:12.5px;"
+                        onchange="cambiaSfondoMappa(this.value, false)">
+                        <option value="carto_voyager" selected>🗺️ OSM Voyager (Consigliata)</option>
+                        <option value="osm_de">🗺️ OpenStreetMap (Mirror DE)</option>
+                        <option value="osm_standard">🗺️ OpenStreetMap Standard</option>
+                        <option value="esri_street">🗺️ Esri Stradale</option>
+                        <option value="carto_light">🗺️ OSM Chiara (Contrasto)</option>
+                        <option value="opentopo">⛰️ Topografica (Rilievi)</option>
+                        <option value="esri_sat">🛰️ Satellite</option>
+                    </select>
+                    <div class="opacity-wrap">
+                        <span>Opacità</span>
+                        <input type="range" id="range-opacity" min="0.15" max="0.95" step="0.05" value="0.70"
+                            oninput="aggiornaOpacita(this.value)">
+                    </div>
+                    <button class="btn-mini" onclick="centraSuPosizione()">📍 Posizione</button>
+                </div>
+            </div>
+
+            <div class="map-wrapper">
+                <div id="map"></div>
+                <div class="basemap-toast" id="basemap-toast"></div>
+                <div class="loading-overlay" id="map-loading">
+                    <div class="spinner"></div>
+                    <div id="loading-msg">Scaricamento pluviometri ARPAE...</div>
+                </div>
+            </div>
+
+            <div class="legend-box">
+                <div class="legend-title">
+                    <span id="legend-heading">Scala fissa pioggia cumulata (0 – 240+ mm) — Interpolazione IDW</span>
+                    <span id="legend-mode-note">Sotto 0,2 mm: trasparente • Oltre 240 mm: sfuma al bianco •
+                        Auto-aggiornamento: 2 min</span>
+                </div>
+                <div class="legend-bar" id="legend-bar"></div>
+                <div class="legend-ticks" id="legend-ticks"></div>
+            </div>
+        </div>
+
+        <!-- PAGINA 2: BACINI E SOTTOBACINI -->
+        <div id="page-bacini" class="page">
+            <div class="source-note">
+                <span id="basin-source-info">Anagrafica ufficiale ARPAE (bacini_pluviometri.js)</span>
+                <span style="font-weight:700; color:#1e3a8a;">Validazione gerarchica sottobacini attiva</span>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="search-bacini" class="search-input"
+                    placeholder="🔍 Cerca bacino, sottobacino, comune o stazione (es. Lamone, Marzeno, Modigliana)..."
+                    oninput="renderBacini()">
+                <select id="sort-bacini" class="select-styled" style="max-width:230px;" onchange="renderBacini()">
+                    <option value="media">Ordina per Media Pluviometri ↓</option>
+                    <option value="areale">Ordina per Media Areale IDW ↓</option>
+                    <option value="volume">Ordina per Volume Afflusso (Mm³) ↓</option>
+                    <option value="max">Ordina per Picco Massimo ↓</option>
+                    <option value="nome">Ordina per Nome (A-Z)</option>
+                </select>
+            </div>
+            <div id="bacini-list"></div>
+        </div>
+
+        <!-- PAGINA 3: ELENCO CLASSIFICA STAZIONI -->
+        <div id="page-elenco" class="page">
+            <div class="search-bar">
+                <input type="text" id="search-stazioni" class="search-input"
+                    placeholder="🔍 Cerca stazione, comune, bacino o sottobacino..." oninput="renderElenco()">
+                <select id="filter-bacino-elenco" class="select-styled" style="max-width:220px;"
+                    onchange="renderElenco()">
+                    <option value="">Tutti i bacini</option>
+                </select>
+                <label class="ctrl-check"
+                    style="background:white; padding:8px 12px; border-radius:10px; border:1px solid #cbd5e1;">
+                    <input type="checkbox" id="chk-only-rain" onchange="renderElenco()">
+                    Solo con pioggia (&gt; 0 mm)
+                </label>
+            </div>
+            <div class="station-list" id="station-list"></div>
+        </div>
+    </div>
+
+    <!-- MODALE GRAFICO PLUVIOMETRO -->
+    <div class="modal-overlay" id="modal-grafico">
+        <div class="modal-card">
+            <div class="modal-header">
+                <strong id="chart-title">📊 Andamento Pioggia</strong>
+                <button class="btn-mini" onclick="chiudiGrafico()">✖ Chiudi</button>
+            </div>
+            <div class="modal-body">
+                <div id="chart-status" style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">
+                    Scaricamento serie storica ARPAE...
+                </div>
+                <div style="height: 290px;">
+                    <canvas id="rain-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. CONFIGURAZIONE FINESTRE TEMPORALI, STORICO 5 GG E SCALA COLORI
+        // ============================================================
+        const AUTO_REFRESH_MS = 2 * 60 * 1000; // Auto-ricaricamento ogni 2 minuti (solo in Live)
+        const MAX_HISTORY_HOURS = 120;         // Profondità cache API ARPAE: 5 giorni (120 ore)
+        const SLIDER_STEP_MIN = 15;            // Risoluzione cursore storico: 15 minuti
+        const SLIDER_MAX_TICKS = (MAX_HISTORY_HOURS * 60) / SLIDER_STEP_MIN; // 480 step
+
+        const WINDOWS_CONFIG = {
+            '15m': { label: '15 minuti', directVar: '1,0,900/1,-,-,-/B13011', hoursSum: 0, chartHours: 6 },
+            '1h': { label: '1 ora', directVar: '1,0,3600/1,-,-,-/B13011', hoursSum: 1, chartHours: 12 },
+            '3h': { label: '3 ore', directVar: '1,0,10800/1,-,-,-/B13011', hoursSum: 3, chartHours: 12 },
+            '6h': { label: '6 ore', directVar: '1,0,21600/1,-,-,-/B13011', hoursSum: 6, chartHours: 24 },
+            '12h': { label: '12 ore', directVar: '1,0,43200/1,-,-,-/B13011', hoursSum: 12, chartHours: 24 },
+            '24h': { label: '24 ore', directVar: '1,0,86400/1,-,-,-/B13011', hoursSum: 24, chartHours: 24 },
+            '48h': { label: '48 ore', directVar: null, hoursSum: 48, chartHours: 48 }
+        };
+
+        // Associazioni esplicite per singole stazioni (chiave normalizzata del nome stazione)
+        const OVERRIDE_BACINO_STAZIONI = {
+            'ponte vico': { bacino: 'Pianura Fiumi Uniti', sottobacino: 'Pianura Fiumi Uniti' }
+        };
+
+        // Scala fissa da 0 a 240 mm con sfumatura al bianco oltre 240 mm
+        const FIXED_RAIN_SCALE = [
+            { v: 0.2, c: [186, 230, 253] },
+            { v: 5, c: [56, 189, 248] },
+            { v: 15, c: [37, 99, 235] },
+            { v: 30, c: [34, 197, 94] },
+            { v: 50, c: [250, 204, 21] },
+            { v: 80, c: [249, 115, 22] },
+            { v: 120, c: [220, 38, 38] },
+            { v: 170, c: [192, 38, 211] },
+            { v: 240, c: [88, 28, 135] },
+            { v: 350, c: [255, 255, 255] }
+        ];
+
+        const FALLBACK_ER_BOUNDS = { minLat: 43.70, maxLat: 45.18, minLon: 9.15, maxLon: 12.82 };
+
+        const FALLBACK_ER_POLYGON = {
+            type: "Feature",
+            geometry: {
+                type: "Polygon",
+                coordinates: [[
+                    [9.20, 44.68], [9.40, 44.85], [9.52, 45.08], [9.75, 45.14], [10.05, 45.05],
+                    [10.45, 44.95], [10.65, 44.94], [10.95, 44.96], [11.35, 44.96], [11.65, 44.90],
+                    [12.05, 44.96], [12.35, 44.88], [12.30, 44.68], [12.28, 44.48], [12.40, 44.22],
+                    [12.76, 43.96], [12.74, 43.88], [12.50, 43.82], [12.22, 43.74], [12.02, 43.84],
+                    [11.78, 43.92], [11.55, 44.12], [11.20, 44.10], [10.85, 44.15], [10.45, 44.22],
+                    [10.12, 44.34], [9.78, 44.44], [9.42, 44.52], [9.20, 44.68]
+                ]]
+            }
+        };
+
+        // Stato globale
+        let currentWindow = '1h';
+        let simulationMode = false;
+        let historyMode = false;
+        let historyTimestamp = null;
+        let historyAnchorNow = Date.now();
+        let replayPlaying = false;
+        let replayTimer = null;
+        let replayStepMinutes = 60;
+
+        let stazioniPioggia = [];
+        let erGeoJsonFeature = null;
+        let anagraficaBacini = window.BACINI_PLUVIOMETRI || {};
+        let geoJsonBaciniUfficiali = (typeof bacini !== 'undefined' && bacini && bacini.features) ? bacini : null;
+        let autoRefreshTimer = null;
+
+        let selectedBacino = '';
+        let selectedSottobacino = '';
+        let selectedPolygonFeature = null;
+
+        // Griglia IDW numerica salvata per il calcolo della media areale e del volume
+        let idwGridData = null;
+        let arealCacheByPolName = {};
+
+        // Layer Leaflet
+        let map = null;
+        let currentBaseLayer = null;
+        let idwOverlay = null;
+        let baciniPolygonsLayer = null;
+        let borderLayer = null;
+        let labelsLayer = null;
+        let userMarkerLayer = null;
+        let chartInstance = null;
+
+        const fmt = (n) => Number(n).toFixed(1).replace('.', ',');
+        const fmt2 = (n) => Number(n).toFixed(2).replace('.', ',');
+        const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const normStationKey = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+        const pad2 = (n) => String(n).padStart(2, '0');
+        function toLocalDateTimeInput(ms) {
+            const d = new Date(ms);
+            return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+        }
+        function formatDataOraIt(ms) {
+            const d = new Date(ms);
+            return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+        }
+
+        const LOWER_WORDS = new Set(['di', 'del', 'della', 'dello', 'dei', 'degli', 'delle', 'e', 'ed', 'fra', 'tra', 'a', 'da', 'in', 'su', 'sul', 'sulla', 'al', 'alla']);
+        function formatTitoloIt(str) {
+            if (!str) return '';
+            return String(str).trim().toLowerCase().split(/\s+/).map((w, idx) => {
+                if (idx > 0 && LOWER_WORDS.has(w)) return w;
+                return w.replace(/(^|[-'/])([a-zàèéìòù])/g, (m, sep, ch) => sep + ch.toUpperCase());
+            }).join(' ');
+        }
+
+        function normSimpleKey(nome) {
+            let s = String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            return s.replace(/\bfra\b/g, 'tra').replace(/\bed\b/g, 'e').replace(/[^a-z0-9]+/g, '');
+        }
+
+        function normBacinoKey(nome) {
+            const s = normSimpleKey(nome);
+            const alias = {
+                montone: 'fiumiuniti',
+                ronco: 'fiumiuniti',
+                pianuratralamoneemontone: 'pianuratralamoneefiumiuniti',
+                pianuratraonginaetaro: 'pianuratraardaetaro',
+                pianurataro: 'taro',
+                idice: 'savena',
+                quaderna: 'sillaro',
+                navilesavenaabbandonato: 'pianurareno'
+            };
+            return alias[s] || s;
+        }
+
+        function trovaPoligonoPerBacino(nomeBacino) {
+            if (!geoJsonBaciniUfficiali || !nomeBacino) return null;
+            const targetKey = normBacinoKey(nomeBacino);
+            return geoJsonBaciniUfficiali.features.find(f => normBacinoKey(f.properties?.BACINO_AGG) === targetKey) || null;
+        }
+
+        function calcolaBoundsBacini() {
+            if (!geoJsonBaciniUfficiali || !Array.isArray(geoJsonBaciniUfficiali.features)) return FALLBACK_ER_BOUNDS;
+            let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+            const scan = (coords) => {
+                if (typeof coords[0] === 'number') {
+                    const lon = coords[0], lat = coords[1];
+                    if (lon < minLon) minLon = lon;
+                    if (lon > maxLon) maxLon = lon;
+                    if (lat < minLat) minLat = lat;
+                    if (lat > maxLat) maxLat = lat;
+                } else {
+                    coords.forEach(scan);
+                }
+            };
+            geoJsonBaciniUfficiali.features.forEach(f => {
+                if (f.geometry && f.geometry.coordinates) scan(f.geometry.coordinates);
+            });
+            if (!Number.isFinite(minLat)) return FALLBACK_ER_BOUNDS;
+            return {
+                minLat: Math.min(FALLBACK_ER_BOUNDS.minLat, minLat - 0.02),
+                maxLat: Math.max(FALLBACK_ER_BOUNDS.maxLat, maxLat + 0.02),
+                minLon: Math.min(FALLBACK_ER_BOUNDS.minLon, minLon - 0.02),
+                maxLon: Math.max(FALLBACK_ER_BOUNDS.maxLon, maxLon + 0.02)
+            };
+        }
+
+        function fitTuttiIBacini() {
+            if (!map) return;
+            map.invalidateSize();
+            if (geoJsonBaciniUfficiali && Array.isArray(geoJsonBaciniUfficiali.features) && geoJsonBaciniUfficiali.features.length > 0) {
+                const b = L.geoJSON(geoJsonBaciniUfficiali).getBounds();
+                if (b.isValid()) {
+                    map.fitBounds(b, { padding: [18, 18] });
+                    return;
+                }
+            }
+            if (erGeoJsonFeature) {
+                const b = L.geoJSON(erGeoJsonFeature).getBounds();
+                if (b.isValid()) {
+                    map.fitBounds(b, { padding: [18, 18] });
+                    return;
+                }
+            }
+            map.setView([44.45, 11.15], 8.6);
+        }
+
+        function puntoDentroAnello(lon, lat, ring) {
+            let inside = false;
+            for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+                const xi = ring[i][0], yi = ring[i][1];
+                const xj = ring[j][0], yj = ring[j][1];
+                const intersect = ((yi > lat) !== (yj > lat)) &&
+                    (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi);
+                if (intersect) inside = !inside;
+            }
+            return inside;
+        }
+
+        function puntoDentroFeature(lon, lat, feature) {
+            if (!feature || !feature.geometry) return false;
+            const geom = feature.geometry;
+            const polygons = geom.type === 'Polygon' ? [geom.coordinates] : (geom.type === 'MultiPolygon' ? geom.coordinates : []);
+            for (const poly of polygons) {
+                if (poly.length === 0) continue;
+                if (puntoDentroAnello(lon, lat, poly[0])) {
+                    let inHole = false;
+                    for (let h = 1; h < poly.length; h++) {
+                        if (puntoDentroAnello(lon, lat, poly[h])) { inHole = true; break; }
+                    }
+                    if (!inHole) return true;
+                }
+            }
+            return false;
+        }
+
+        function getFeatureBBox(feature) {
+            let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+            const scan = (coords) => {
+                if (typeof coords[0] === 'number') {
+                    if (coords[0] < minLon) minLon = coords[0];
+                    if (coords[0] > maxLon) maxLon = coords[0];
+                    if (coords[1] < minLat) minLat = coords[1];
+                    if (coords[1] > maxLat) maxLat = coords[1];
+                } else {
+                    coords.forEach(scan);
+                }
+            };
+            if (feature?.geometry?.coordinates) scan(feature.geometry.coordinates);
+            return { minLon, maxLon, minLat, maxLat };
+        }
+
+        // ============================================================
+        // 2. GESTIONE SFONDI MAPPA (CASCATA ANTI-BLOCCO SU FALLIMENTO)
+        // ============================================================
+        const BASEMAPS = {
+            carto_voyager: {
+                label: 'OSM Voyager',
+                url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+                options: { attribution: '© OpenStreetMap © CARTO • Dati ARPAE ER', subdomains: 'abcd', maxZoom: 19 }
+            },
+            osm_de: {
+                label: 'OpenStreetMap (DE)',
+                url: 'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
+                options: { attribution: '© OpenStreetMap contributors • Dati ARPAE ER', maxZoom: 18 }
+            },
+            osm_standard: {
+                label: 'OpenStreetMap Standard',
+                url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                options: { attribution: '© OpenStreetMap contributors • Dati ARPAE ER', maxZoom: 19 }
+            },
+            esri_street: {
+                label: 'Esri Stradale',
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+                options: { attribution: '© Esri • Dati ARPAE ER', maxZoom: 18 }
+            },
+            carto_light: {
+                label: 'OSM Chiara',
+                url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+                options: { attribution: '© OpenStreetMap © CARTO • Dati ARPAE ER', subdomains: 'abcd', maxZoom: 19 }
+            },
+            opentopo: {
+                label: 'OpenTopoMap',
+                url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+                options: { attribution: '© OpenStreetMap © OpenTopoMap • Dati ARPAE ER', subdomains: 'abc', maxZoom: 17 }
+            },
+            esri_sat: {
+                label: 'Esri Satellite',
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                options: { attribution: '© Esri • Dati ARPAE ER', maxZoom: 18 }
+            }
+        };
+
+        const FALLBACK_CHAIN = ['carto_voyager', 'esri_street', 'osm_de', 'carto_light', 'osm_standard'];
+        let basemapAttempted = new Set();
+        let basemapToastTimer = null;
+
+        function mostraAvvisoSfondo(msg) {
+            const el = document.getElementById('basemap-toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.style.display = 'block';
+            clearTimeout(basemapToastTimer);
+            basemapToastTimer = setTimeout(() => { el.style.display = 'none'; }, 4500);
+        }
+
+        function cambiaSfondoMappa(key, isAutoFallback = false) {
+            if (!map || !BASEMAPS[key]) return;
+            if (!isAutoFallback) basemapAttempted.clear();
+            basemapAttempted.add(key);
+
+            if (currentBaseLayer) map.removeLayer(currentBaseLayer);
+
+            const cfg = BASEMAPS[key];
+            let loadedCount = 0;
+            let errorCount = 0;
+            let switched = false;
+
+            const layer = L.tileLayer(cfg.url, cfg.options);
+
+            layer.on('tileload', () => {
+                loadedCount++;
+            });
+
+            layer.on('tileerror', () => {
+                errorCount++;
+                if (!switched && loadedCount === 0 && errorCount >= 3) {
+                    switched = true;
+                    const nextKey = FALLBACK_CHAIN.find(k => !basemapAttempted.has(k));
+                    if (nextKey) {
+                        const notaLocale = (key === 'osm_standard' && window.location.protocol === 'file:')
+                            ? ' (OSM Standard blocca file://)'
+                            : '';
+                        mostraAvvisoSfondo(`Sfondo ${cfg.label} non raggiungibile${notaLocale} → passato a ${BASEMAPS[nextKey].label}`);
+                        document.getElementById('sel-basemap').value = nextKey;
+                        cambiaSfondoMappa(nextKey, true);
+                    }
+                }
+            });
+
+            currentBaseLayer = layer;
+            currentBaseLayer.addTo(map);
+            currentBaseLayer.bringToBack();
+        }
+
+        // ============================================================
+        // 3. SCALA COLORI FISSA (0 - 240 MM, SFUMA AL BIANCO OLTRE 240 MM)
+        // ============================================================
+        function valueToRGBA(val, alphaMax = 255) {
+            if (val === null || val === undefined || isNaN(val) || val < 0.2) return [0, 0, 0, 0];
+            const stops = FIXED_RAIN_SCALE;
+            if (val <= stops[0].v) return [...stops[0].c, Math.round(alphaMax * 0.65)];
+            const last = stops[stops.length - 1];
+            if (val >= last.v) return [...last.c, alphaMax];
+
+            for (let i = 0; i < stops.length - 1; i++) {
+                const a = stops[i], b = stops[i + 1];
+                if (val >= a.v && val <= b.v) {
+                    const t = (val - a.v) / (b.v - a.v);
+                    return [
+                        Math.round(a.c[0] + (b.c[0] - a.c[0]) * t),
+                        Math.round(a.c[1] + (b.c[1] - a.c[1]) * t),
+                        Math.round(a.c[2] + (b.c[2] - a.c[2]) * t),
+                        alphaMax
+                    ];
+                }
+            }
+            return [...last.c, alphaMax];
+        }
+
+        function getRainStyleColors(val) {
+            if (val === null || val === undefined || isNaN(val) || val < 0.2) {
+                return { bg: '#e2e8f0', text: '#0f172a' };
+            }
+            const [r, g, b] = valueToRGBA(val, 255);
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            return {
+                bg: `rgb(${r},${g},${b})`,
+                text: lum > 152 ? '#0f172a' : '#ffffff'
+            };
+        }
+
+        function valueToHex(val) {
+            if (val === null || val === undefined || val < 0.2) return '#cbd5e1';
+            const [r, g, b] = valueToRGBA(val);
+            return `rgb(${r},${g},${b})`;
+        }
+
+        function isBadgeTextDark(val) {
+            return getRainStyleColors(val).text === '#0f172a';
+        }
+
+        function aggiornaLegenda() {
+            const stops = FIXED_RAIN_SCALE;
+            const grad = stops.map((s, idx) => {
+                const pct = (idx / (stops.length - 1)) * 100;
+                return `rgb(${s.c[0]},${s.c[1]},${s.c[2]}) ${pct.toFixed(1)}%`;
+            }).join(', ');
+            document.getElementById('legend-bar').style.background = `linear-gradient(to right, ${grad})`;
+            document.getElementById('legend-ticks').innerHTML = stops
+                .map((s, i) => {
+                    if (i === 0) return `<span>0,2</span>`;
+                    if (i === stops.length - 1) return `<span>350+ (Bianco)</span>`;
+                    return `<span>${s.v}</span>`;
+                })
+                .join('');
+            document.getElementById('legend-heading').textContent =
+                `Scala fissa pioggia cumulata (0 – 240+ mm) — Finestra ${WINDOWS_CONFIG[currentWindow].label}`;
+            document.getElementById('legend-mode-note').textContent = historyMode
+                ? 'Sotto 0,2 mm: trasparente • Oltre 240 mm: sfuma al bianco • Auto-aggiornamento: in pausa (Storico)'
+                : 'Sotto 0,2 mm: trasparente • Oltre 240 mm: sfuma al bianco • Auto-aggiornamento: 2 min';
+        }
+
+        // ============================================================
+        // 4. CONFINI EMILIA-ROMAGNA + 53 POLIGONI BACINI UFFICIALI
+        // ============================================================
+        async function caricaConfiniER() {
+            if (erGeoJsonFeature) return erGeoJsonFeature;
+            try {
+                const url = 'https://raw.githubusercontent.com/openpolis/geojson-italy/master/geojson/limits_IT_regions.geojson';
+                const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+                if (res.ok) {
+                    const fc = await res.json();
+                    const found = (fc.features || []).find(f => {
+                        const p = f.properties || {};
+                        const name = String(p.reg_name || p.DEN_REG || p.name || '').toLowerCase();
+                        return name.includes('emilia') || String(p.reg_istat_code || p.COD_REG) === '08' || String(p.reg_istat_code_num) === '8';
+                    });
+                    if (found) { erGeoJsonFeature = found; return erGeoJsonFeature; }
+                }
+            } catch (e) { }
+            erGeoJsonFeature = FALLBACK_ER_POLYGON;
+            return erGeoJsonFeature;
+        }
+
+        function onToggleSelezioneBacini() {
+            const attivo = document.getElementById('chk-select-bacini').checked;
+            document.getElementById('lbl-select-bacini').classList.toggle('select-mode-on', attivo);
+            if (attivo && !document.getElementById('chk-bacini').checked) {
+                document.getElementById('chk-bacini').checked = true;
+            }
+            if (map && map.getPane('baciniPane')) {
+                map.getPane('baciniPane').style.pointerEvents = attivo ? 'auto' : 'none';
+            }
+            disegnaPoligoniBacini();
+        }
+
+        function selezionaPoligonoDaMappa(feature) {
+            const nomePol = feature.properties?.BACINO_AGG || 'Bacino';
+            const polKey = normBacinoKey(nomePol);
+            selectedPolygonFeature = feature;
+
+            const struttura = ottieniStrutturaBacini();
+            const matchBac = struttura.find(b => normBacinoKey(b.nome) === polKey);
+
+            let matchSubParent = null;
+            let matchSubName = '';
+            if (!matchBac) {
+                for (const b of struttura) {
+                    const sub = b.sottobaciniList.find(sb => normBacinoKey(sb.nome) === polKey);
+                    if (sub) {
+                        matchSubParent = b.nome;
+                        matchSubName = sub.nome;
+                        break;
+                    }
+                }
+            }
+
+            if (matchBac) {
+                selectedBacino = matchBac.nome;
+                selectedSottobacino = '';
+                document.getElementById('sel-bacino-mappa').value = matchBac.nome;
+                document.getElementById('search-bacino-mappa').value = matchBac.nome;
+                document.getElementById('btn-clear-search-bacino').style.display = 'block';
+                popolaSelettoreSottobacini();
+            } else if (matchSubParent) {
+                selectedBacino = matchSubParent;
+                selectedSottobacino = matchSubName;
+                document.getElementById('sel-bacino-mappa').value = matchSubParent;
+                popolaSelettoreSottobacini();
+                document.getElementById('sel-sottobacino-mappa').value = matchSubName;
+                document.getElementById('search-bacino-mappa').value = `${matchSubParent} › ${matchSubName}`;
+                document.getElementById('btn-clear-search-bacino').style.display = 'block';
+            } else {
+                selectedBacino = '';
+                selectedSottobacino = '';
+                document.getElementById('sel-bacino-mappa').value = '';
+                document.getElementById('search-bacino-mappa').value = formatTitoloIt(nomePol);
+                document.getElementById('btn-clear-search-bacino').style.display = 'block';
+                popolaSelettoreSottobacini();
+            }
+
+            aggiornaPannelloMediaBacino();
+            disegnaPoligoniBacini();
+            disegnaPluviometriMappa();
+        }
+
+        function disegnaPoligoniBacini() {
+            if (!map || !geoJsonBaciniUfficiali) return;
+            if (baciniPolygonsLayer) map.removeLayer(baciniPolygonsLayer);
+
+            const interactiveMode = document.getElementById('chk-select-bacini').checked;
+            if (map.getPane('baciniPane')) {
+                map.getPane('baciniPane').style.pointerEvents = interactiveMode ? 'auto' : 'none';
+            }
+
+            const selectedPolName = selectedPolygonFeature?.properties?.BACINO_AGG || '';
+            const selectedKey = selectedBacino ? normBacinoKey(selectedBacino) : '';
+
+            baciniPolygonsLayer = L.geoJSON(geoJsonBaciniUfficiali, {
+                pane: 'baciniPane',
+                interactive: interactiveMode,
+                style: (feature) => {
+                    const fName = feature.properties?.BACINO_AGG || '';
+                    const isSel = selectedPolName
+                        ? (fName === selectedPolName)
+                        : (selectedKey && normBacinoKey(fName) === selectedKey);
+                    return {
+                        color: isSel ? '#1d4ed8' : '#1e293b',
+                        weight: isSel ? 4.5 : 2.3,
+                        opacity: isSel ? 1 : 0.85,
+                        fillColor: isSel ? '#2563eb' : 'transparent',
+                        fillOpacity: isSel ? 0.16 : (interactiveMode ? 0.01 : 0)
+                    };
+                },
+                onEachFeature: (feature, layer) => {
+                    if (!interactiveMode) return;
+                    const nomePol = feature.properties?.BACINO_AGG || 'Bacino';
+                    const kmq = feature.properties?.KMQ ? ` (${Math.round(feature.properties.KMQ)} km²)` : '';
+                    layer.bindTooltip(`🏞️ ${nomePol}${kmq}`, { sticky: true, direction: 'top', opacity: 0.94 });
+
+                    layer.on('click', (e) => {
+                        L.DomEvent.stopPropagation(e);
+                        selezionaPoligonoDaMappa(feature);
+                    });
+                }
+            });
+
+            if (document.getElementById('chk-bacini').checked) {
+                baciniPolygonsLayer.addTo(map);
+            }
+        }
+
+        // ============================================================
+        // 5. CONTROLLI MODALITÀ STORICO & REPLAY (ULTIMI 5 GIORNI)
+        // ============================================================
+        function getMinHistoryMs() {
+            return historyAnchorNow - (MAX_HISTORY_HOURS * 3600 * 1000);
+        }
+
+        function clampHistoryMs(ts) {
+            const minMs = getMinHistoryMs();
+            const maxMs = historyAnchorNow;
+            return Math.max(minMs, Math.min(maxMs, ts));
+        }
+
+        function sincronizzaControlliStorico() {
+            const inp = document.getElementById('inp-history-dt');
+            const slider = document.getElementById('range-history');
+            const minMs = getMinHistoryMs();
+            const maxMs = historyAnchorNow;
+
+            inp.min = toLocalDateTimeInput(minMs);
+            inp.max = toLocalDateTimeInput(maxMs);
+
+            const cur = clampHistoryMs(historyTimestamp || maxMs);
+            historyTimestamp = cur;
+            inp.value = toLocalDateTimeInput(cur);
+
+            const tick = Math.round((cur - minMs) / (SLIDER_STEP_MIN * 60 * 1000));
+            slider.max = String(SLIDER_MAX_TICKS);
+            slider.value = String(Math.max(0, Math.min(SLIDER_MAX_TICKS, tick)));
+
+            document.getElementById('replay-min-lbl').textContent = formatDataOraIt(minMs);
+            document.getElementById('replay-cur-lbl').textContent = formatDataOraIt(cur);
+        }
+
+        function fermaAutoRefresh() {
+            if (autoRefreshTimer) {
+                clearInterval(autoRefreshTimer);
+                autoRefreshTimer = null;
+            }
+        }
+
+        function avviaAutoRefresh() {
+            fermaAutoRefresh();
+            if (historyMode) return; // Mai attivo in modalità storico
+            autoRefreshTimer = setInterval(() => {
+                if (!historyMode) caricaPioggia(true);
+            }, AUTO_REFRESH_MS);
+        }
+
+        function fermaReplay() {
+            replayPlaying = false;
+            if (replayTimer) {
+                clearTimeout(replayTimer);
+                replayTimer = null;
+            }
+            const btn = document.getElementById('btn-replay-play');
+            if (btn) {
+                btn.textContent = '▶ Play';
+                btn.classList.remove('playing');
+            }
+        }
+
+        function toggleStorico() {
+            if (historyMode) {
+                esciDaStorico();
+                return;
+            }
+            // Disattiva eventuale simulazione sintetica per mostrare i dati reali ARPAE
+            if (simulationMode) {
+                simulationMode = false;
+                document.getElementById('btn-simula').classList.remove('sim-active');
+                document.getElementById('sim-banner').style.display = 'none';
+            }
+
+            historyMode = true;
+            fermaAutoRefresh();
+            historyAnchorNow = Math.floor(Date.now() / (15 * 60 * 1000)) * (15 * 60 * 1000);
+            // Parte di default 24 ore indietro rispetto ad adesso per esplorare subito lo storico
+            historyTimestamp = clampHistoryMs(historyAnchorNow - 24 * 3600 * 1000);
+
+            document.getElementById('btn-storico').classList.add('hist-active');
+            document.getElementById('replay-bar').classList.add('visible');
+            sincronizzaControlliStorico();
+            caricaPioggia(false);
+        }
+
+        function esciDaStorico() {
+            fermaReplay();
+            historyMode = false;
+            historyTimestamp = null;
+            document.getElementById('btn-storico').classList.remove('hist-active');
+            document.getElementById('replay-bar').classList.remove('visible');
+            caricaPioggia(false);
+        }
+
+        function onCambiaDataStorico() {
+            const val = document.getElementById('inp-history-dt').value;
+            if (!val) return;
+            const parsed = new Date(val).getTime();
+            if (!Number.isFinite(parsed)) return;
+            fermaReplay();
+            historyTimestamp = clampHistoryMs(parsed);
+            sincronizzaControlliStorico();
+            caricaPioggia(false);
+        }
+
+        function onPreviewSliderStorico(tickVal) {
+            const minMs = getMinHistoryMs();
+            const ts = clampHistoryMs(minMs + Number(tickVal) * SLIDER_STEP_MIN * 60 * 1000);
+            document.getElementById('inp-history-dt').value = toLocalDateTimeInput(ts);
+            document.getElementById('replay-cur-lbl').textContent = formatDataOraIt(ts);
+        }
+
+        function onCommitSliderStorico(tickVal) {
+            fermaReplay();
+            const minMs = getMinHistoryMs();
+            historyTimestamp = clampHistoryMs(minMs + Number(tickVal) * SLIDER_STEP_MIN * 60 * 1000);
+            sincronizzaControlliStorico();
+            caricaPioggia(false);
+        }
+
+        function onCambiaPassoReplay() {
+            replayStepMinutes = Number(document.getElementById('sel-replay-step').value) || 60;
+        }
+
+        function spostaStorico(direzione) {
+            if (!historyMode) return;
+            fermaReplay();
+            const deltaMs = direzione * replayStepMinutes * 60 * 1000;
+            historyTimestamp = clampHistoryMs((historyTimestamp || historyAnchorNow) + deltaMs);
+            sincronizzaControlliStorico();
+            caricaPioggia(false);
+        }
+
+        function togglePlayReplay() {
+            if (!historyMode) return;
+            if (replayPlaying) {
+                fermaReplay();
+                return;
+            }
+            // Se siamo già alla fine della finestra, riparte da -24h per lanciare il replay
+            if (historyTimestamp >= historyAnchorNow) {
+                historyTimestamp = clampHistoryMs(historyAnchorNow - 24 * 3600 * 1000);
+                sincronizzaControlliStorico();
+            }
+            replayPlaying = true;
+            const btn = document.getElementById('btn-replay-play');
+            btn.textContent = '⏸ Pausa';
+            btn.classList.add('playing');
+            eseguiPassoReplay();
+        }
+
+        async function eseguiPassoReplay() {
+            if (!replayPlaying || !historyMode) return;
+
+            const nextTs = (historyTimestamp || historyAnchorNow) + replayStepMinutes * 60 * 1000;
+            const raggiuntoFine = nextTs >= historyAnchorNow;
+            historyTimestamp = clampHistoryMs(nextTs);
+            sincronizzaControlliStorico();
+
+            // Caricamento fluido senza overlay scuro per osservare l'animazione sulla mappa
+            await caricaPioggia(true, true);
+
+            if (!replayPlaying || !historyMode) return;
+            if (raggiuntoFine) {
+                fermaReplay();
+                return;
+            }
+            replayTimer = setTimeout(eseguiPassoReplay, 1100);
+        }
+
+        // ============================================================
+        // 6. SCARICAMENTO DATI PIOGGIA ARPAE (B13011) + VALIDAZIONE GERARCHICA
+        // ============================================================
+        async function caricaAnagraficaLocaleSeMancante() {
+            if (Object.keys(anagraficaBacini).length > 0) return;
+            try {
+                const r = await fetch('bacini_pluviometri.json');
+                if (r.ok) anagraficaBacini = await r.json();
+            } catch (e) { }
+        }
+
+        async function fetchSnapshotVariabile(variabile, timestampMs) {
+            const url = `https://allertameteo.regione.emilia-romagna.it/o/api/allerta/get-sensor-values-no-time?variabile=${encodeURIComponent(variabile)}&time=${timestampMs}&_=${Date.now()}`;
+            try {
+                const r = await fetch(url, { cache: 'no-store' });
+                if (!r.ok) return null;
+                const d = await r.json();
+                if (!Array.isArray(d) || d.length <= 1) return null;
+                const rows = d.slice(1).filter(s => s && s.idstazione);
+                const validi = rows.filter(s => s.value !== null && s.value !== undefined && !isNaN(Number(s.value)));
+                return validi.length > 10 ? rows : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function scaricaSnapshotRecente(variabile, stepMs = 15 * 60 * 1000, maxTentativi = 4, refTimeMs = null) {
+            const baseRef = refTimeMs || Date.now();
+            const oraBase = Math.floor(baseRef / stepMs) * stepMs;
+            const mappa = {};
+            let ultimoTime = oraBase;
+
+            for (let i = 0; i < maxTentativi; i++) {
+                const ts = oraBase - (i * stepMs);
+                const rows = await fetchSnapshotVariabile(variabile, ts);
+                if (rows) {
+                    if (Object.keys(mappa).length === 0) ultimoTime = ts;
+                    rows.forEach(s => {
+                        const valNum = (s.value !== null && s.value !== undefined && !isNaN(Number(s.value))) ? Number(s.value) : null;
+                        if (!mappa[s.idstazione] || mappa[s.idstazione].value === null) {
+                            mappa[s.idstazione] = { ...s, value: valNum };
+                        }
+                    });
+                    const countValidi = Object.values(mappa).filter(s => s.value !== null).length;
+                    if (countValidi > 120) break;
+                }
+            }
+            const lista = Object.values(mappa).filter(s => s.value !== null);
+            return lista.length > 10 ? { lista, timestamp: ultimoTime } : null;
+        }
+
+        async function calcolaCumulataPerSommaOre(oreTotali, isSilent = false, refTimeMs = null) {
+            const oraMs = 60 * 60 * 1000;
+            const baseSnap = await scaricaSnapshotRecente('1,0,3600/1,-,-,-/B13011', 30 * 60 * 1000, 4, refTimeMs);
+            if (!baseSnap) return null;
+
+            const mappa = {};
+            baseSnap.lista.forEach(s => {
+                mappa[s.idstazione] = { ...s, value: Math.max(0, Number(s.value) || 0), oreValide: 1 };
+            });
+
+            if (oreTotali <= 1) {
+                return { lista: Object.values(mappa), timestamp: baseSnap.timestamp, metodo: 'Diretta 1h' };
+            }
+
+            const timestamps = [];
+            for (let h = 1; h < oreTotali; h++) timestamps.push(baseSnap.timestamp - (h * oraMs));
+
+            const batchSize = 6;
+            for (let i = 0; i < timestamps.length; i += batchSize) {
+                const lotto = timestamps.slice(i, i + batchSize);
+                if (!isSilent) {
+                    setLoading(true, `Calcolo cumulata ${oreTotali}h (${Math.min(i + batchSize + 1, oreTotali)}/${oreTotali} ore)...`);
+                }
+                const results = await Promise.all(lotto.map(ts => fetchSnapshotVariabile('1,0,3600/1,-,-,-/B13011', ts)));
+                results.forEach(rows => {
+                    if (!rows) return;
+                    rows.forEach(s => {
+                        if (s.value === null || s.value === undefined || isNaN(Number(s.value))) return;
+                        const v = Math.max(0, Number(s.value));
+                        if (!mappa[s.idstazione]) {
+                            mappa[s.idstazione] = { ...s, value: v, oreValide: 1 };
+                        } else {
+                            mappa[s.idstazione].value += v;
+                            mappa[s.idstazione].oreValide += 1;
+                        }
+                    });
+                });
+            }
+            return { lista: Object.values(mappa), timestamp: baseSnap.timestamp, metodo: `Somma ${oreTotali}×1h` };
+        }
+
+        function normalizzaStazioni(listaRaw) {
+            let agganciati = 0;
+            let fuoriPoligoni = 0;
+            let riassegnatiCount = 0;
+            const featuresBacini = (geoJsonBaciniUfficiali && Array.isArray(geoJsonBaciniUfficiali.features))
+                ? geoJsonBaciniUfficiali.features
+                : [];
+
+            const out = listaRaw
+                .map(s => {
+                    let lat = parseFloat(s.lat), lon = parseFloat(s.lon);
+                    if (!lat || !lon) return null;
+                    if (lat > 1000) lat /= 100000;
+                    if (lon > 1000) lon /= 100000;
+                    if (lat < 43.4 || lat > 45.5 || lon < 8.8 || lon > 13.1) return null;
+
+                    const idStr = String(s.idstazione).trim();
+                    const meta = anagraficaBacini[idStr] || null;
+                    if (meta && (meta.bacino || meta.sottobacino)) agganciati++;
+
+                    const nomeStaz = s.nomestaz || meta?.nome || `Stazione ${idStr}`;
+                    const overrideInfo = OVERRIDE_BACINO_STAZIONI[normStationKey(nomeStaz)] || null;
+
+                    const bacinoArpae = meta?.bacino ? formatTitoloIt(meta.bacino) : 'Non classificato';
+                    const sottobacinoArpae = meta?.sottobacino ? formatTitoloIt(meta.sottobacino) : bacinoArpae;
+                    const comuneFmt = meta?.comune ? formatTitoloIt(meta.comune) : '';
+                    const v = Number(s.value);
+
+                    let polOspitante = null;
+                    for (let i = 0; i < featuresBacini.length; i++) {
+                        if (puntoDentroFeature(lon, lat, featuresBacini[i])) {
+                            polOspitante = featuresBacini[i];
+                            break;
+                        }
+                    }
+
+                    const fuoriDaTuttiPoligoni = !polOspitante;
+                    if (fuoriDaTuttiPoligoni) fuoriPoligoni++;
+
+                    let bacinoFinale = bacinoArpae;
+                    let sottobacinoFinale = sottobacinoArpae;
+                    let riassegnatoDaArpae = false;
+
+                    if (overrideInfo) {
+                        bacinoFinale = overrideInfo.bacino;
+                        sottobacinoFinale = overrideInfo.sottobacino;
+                        riassegnatoDaArpae = normBacinoKey(bacinoArpae) !== normBacinoKey(bacinoFinale);
+                    } else if (polOspitante) {
+                        const nomePolFmt = formatTitoloIt(polOspitante.properties?.BACINO_AGG || bacinoArpae);
+                        bacinoFinale = nomePolFmt;
+
+                        const stessoBacino = normBacinoKey(bacinoArpae) === normBacinoKey(nomePolFmt);
+                        if (stessoBacino) {
+                            sottobacinoFinale = (normSimpleKey(sottobacinoArpae) === normSimpleKey(nomePolFmt))
+                                ? nomePolFmt
+                                : sottobacinoArpae;
+                            riassegnatoDaArpae = false;
+                        } else {
+                            sottobacinoFinale = nomePolFmt;
+                            riassegnatoDaArpae = true;
+                        }
+                    } else {
+                        const polArpae = trovaPoligonoPerBacino(bacinoArpae);
+                        if (polArpae) {
+                            const nomePolFmt = formatTitoloIt(polArpae.properties?.BACINO_AGG || bacinoArpae);
+                            bacinoFinale = nomePolFmt;
+                            sottobacinoFinale = (normSimpleKey(sottobacinoArpae) === normSimpleKey(nomePolFmt))
+                                ? nomePolFmt
+                                : sottobacinoArpae;
+                        }
+                    }
+
+                    if (riassegnatoDaArpae) riassegnatiCount++;
+
+                    const anagraficaArpaeLabel = (sottobacinoArpae && normSimpleKey(sottobacinoArpae) !== normSimpleKey(bacinoArpae))
+                        ? `${bacinoArpae} › ${sottobacinoArpae}`
+                        : bacinoArpae;
+
+                    return {
+                        idstazione: idStr,
+                        nomestaz: nomeStaz,
+                        lat,
+                        lon,
+                        bacino: bacinoFinale,
+                        sottobacino: sottobacinoFinale,
+                        bacinoArpae,
+                        sottobacinoArpae,
+                        anagraficaArpaeLabel,
+                        riassegnatoDaArpae,
+                        comune: comuneFmt,
+                        overrideBacino: overrideInfo ? overrideInfo.bacino : null,
+                        fuoriDaTuttiPoligoni,
+                        value: Number.isFinite(v) ? Number(Math.max(0, v).toFixed(1)) : 0
+                    };
+                })
+                .filter(Boolean);
+
+            const infoEl = document.getElementById('basin-source-info');
+            if (infoEl) {
+                infoEl.textContent = `Anagrafica ARPAE: ${agganciati}/${out.length} classificati • ${riassegnatiCount} riassegnati al bacino del poligono • ${fuoriPoligoni} fuori poligono`;
+            }
+            return out;
+        }
+
+        function applicaSimulazione(stazioniBase) {
+            const fattore = { '15m': 0.25, '1h': 0.55, '3h': 0.85, '6h': 1.25, '12h': 1.85, '24h': 2.55, '48h': 3.35 }[currentWindow] || 1;
+            const nuclei = [
+                { lat: 44.18, lon: 11.75, peak: 92 * fattore, sigma: 0.26 },
+                { lat: 44.36, lon: 11.98, peak: 44 * fattore, sigma: 0.24 },
+                { lat: 44.35, lon: 10.62, peak: 66 * fattore, sigma: 0.30 }
+            ];
+            return stazioniBase.map(s => {
+                let mm = 0;
+                nuclei.forEach(n => {
+                    const d2 = Math.pow(s.lat - n.lat, 2) + Math.pow((s.lon - n.lon) * 0.72, 2);
+                    mm += n.peak * Math.exp(-d2 / (2 * n.sigma * n.sigma));
+                });
+                mm = mm * (Math.sin(s.lat * 91 + s.lon * 47) * 0.12 + 1);
+                if (mm < 0.3) mm = 0;
+                return { ...s, value: Number(mm.toFixed(1)) };
+            });
+        }
+
+        async function caricaPioggia(isBackground = false, isReplayFrame = false) {
+            // Blocca l'auto-aggiornamento automatico mentre si è in modalità storico
+            if (isBackground && !isReplayFrame && historyMode) return;
+
+            const cfg = WINDOWS_CONFIG[currentWindow];
+            const isSilent = isBackground || isReplayFrame;
+            const refTimeMs = (historyMode && historyTimestamp) ? historyTimestamp : null;
+
+            if (!isSilent) {
+                const msg = refTimeMs
+                    ? `Scaricamento storico ARPAE (${formatDataOraIt(refTimeMs)} — ${cfg.label})...`
+                    : `Scaricamento pioggia cumulata (${cfg.label})...`;
+                setLoading(true, msg);
+            }
+            aggiornaLegenda();
+
+            try {
+                await caricaAnagraficaLocaleSeMancante();
+
+                let risultato = null;
+                if (cfg.directVar) {
+                    const stepMs = currentWindow === '15m' ? 15 * 60 * 1000 : 30 * 60 * 1000;
+                    const snap = await scaricaSnapshotRecente(cfg.directVar, stepMs, 4, refTimeMs);
+                    if (snap) risultato = { ...snap, metodo: 'API diretta' };
+                }
+                if (!risultato && cfg.hoursSum > 0) {
+                    risultato = await calcolaCumulataPerSommaOre(cfg.hoursSum, isSilent, refTimeMs);
+                }
+                if (!risultato) {
+                    const snap15 = await scaricaSnapshotRecente('1,0,900/1,-,-,-/B13011', 15 * 60 * 1000, 4, refTimeMs);
+                    if (snap15) risultato = { ...snap15, metodo: 'Fallback 15m' };
+                }
+
+                if (!risultato) {
+                    if (!isSilent) {
+                        document.getElementById('status-text').textContent = historyMode
+                            ? `Nessun dato disponibile nell'archivio live ARPAE per il ${formatDataOraIt(refTimeMs)}.`
+                            : 'Impossibile contattare i server ARPAE in questo momento.';
+                    }
+                    return;
+                }
+
+                let lista = normalizzaStazioni(risultato.lista);
+                if (simulationMode && !historyMode) lista = applicaSimulazione(lista);
+                stazioniPioggia = lista;
+
+                if (historyMode) {
+                    const statoPlay = replayPlaying ? '▶ Replay in corso' : 'Auto-agg. in pausa';
+                    document.getElementById('status-text').textContent =
+                        `ARPAE Storico • Cumulata ${cfg.label} • Dato del ${formatDataOraIt(risultato.timestamp)} • ${statoPlay}`;
+                } else {
+                    const oraDato = new Date(risultato.timestamp).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+                    const oraCheck = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+                    document.getElementById('status-text').textContent =
+                        `${simulationMode ? 'SIMULAZIONE' : 'ARPAE Live'} • Cumulata ${cfg.label} • Dato delle ${oraDato} • Agg. ${oraCheck}`;
+                }
+
+                disegnaInterpolazioneIDW();
+                popolaSelettoriBacini();
+                aggiornaKPI();
+                aggiornaPannelloMediaBacino();
+                disegnaPoligoniBacini();
+                disegnaPluviometriMappa();
+                renderBacini();
+                renderElenco();
+            } catch (err) {
+                console.error(err);
+                if (!isSilent) {
+                    document.getElementById('status-text').textContent = 'Errore nel caricamento dati: ' + err.message;
+                }
+            } finally {
+                if (!isSilent) setLoading(false);
+                if (historyMode) fermaAutoRefresh();
+                else avviaAutoRefresh();
+            }
+        }
+
+        // ============================================================
+        // 7. MOTORE DI INTERPOLAZIONE IDW + MEDIA AREALE E VOLUME (Mm³)
+        // ============================================================
+        function latToMercY(lat) {
+            return Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI / 180) / 2));
+        }
+
+        function mercYToLat(y) {
+            return (2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180 / Math.PI;
+        }
+
+        function disegnaPercorsoGeoJson(ctx, feature, width, height, minLon, maxLon, minMercY, maxMercY) {
+            const geom = feature.geometry;
+            const polygons = geom.type === 'Polygon' ? [geom.coordinates] : (geom.type === 'MultiPolygon' ? geom.coordinates : []);
+
+            ctx.beginPath();
+            polygons.forEach(poly => {
+                poly.forEach(ring => {
+                    ring.forEach((pt, idx) => {
+                        const x = ((pt[0] - minLon) / (maxLon - minLon)) * width;
+                        const y = ((maxMercY - latToMercY(pt[1])) / (maxMercY - minMercY)) * height;
+                        if (idx === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    });
+                    ctx.closePath();
+                });
+            });
+        }
+
+        function stimaIDWAlPunto(lon, lat, pts, cosLatMid) {
+            const power = 2.5, maxDist2 = 0.45 * 0.45, kMax = 10;
+            let sumW = 0, sumWV = 0;
+            const vicini = [];
+
+            for (let i = 0; i < pts.length; i++) {
+                const dLat = lat - pts[i].lat;
+                const dLon = (lon - pts[i].lon) * cosLatMid;
+                const d2 = dLat * dLat + dLon * dLon;
+                if (d2 < 0.000001) return pts[i].v;
+                if (d2 <= maxDist2) vicini.push({ d2, v: pts[i].v });
+            }
+
+            if (vicini.length === 0) return 0;
+            if (vicini.length > kMax) vicini.sort((a, b) => a.d2 - b.d2);
+            const lim = Math.min(vicini.length, kMax);
+            for (let j = 0; j < lim; j++) {
+                const w = 1 / Math.pow(vicini[j].d2, power / 2);
+                sumW += w;
+                sumWV += w * vicini[j].v;
+            }
+            return sumW > 0 ? (sumWV / sumW) : 0;
+        }
+
+        function disegnaInterpolazioneIDW() {
+            if (!map || stazioniPioggia.length === 0) return;
+
+            const interpBounds = calcolaBoundsBacini();
+            const width = 380, height = 225;
+            const minLon = interpBounds.minLon, maxLon = interpBounds.maxLon;
+            const minMercY = latToMercY(interpBounds.minLat);
+            const maxMercY = latToMercY(interpBounds.maxLat);
+            const cosLatMid = Math.cos(((interpBounds.minLat + interpBounds.maxLat) / 2) * Math.PI / 180);
+
+            const pts = stazioniPioggia.map(s => ({ lat: s.lat, lon: s.lon, v: s.value }));
+            const haPioggia = pts.some(p => p.v > 0);
+
+            const gridValues = new Float32Array(width * height);
+            const cellLats = new Float64Array(height);
+            const cellLons = new Float64Array(width);
+
+            for (let py = 0; py < height; py++) {
+                const mercY = maxMercY - ((py + 0.5) / height) * (maxMercY - minMercY);
+                cellLats[py] = mercYToLat(mercY);
+            }
+            for (let px = 0; px < width; px++) {
+                cellLons[px] = minLon + ((px + 0.5) / width) * (maxLon - minLon);
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            const imgData = ctx.createImageData(width, height);
+            const data = imgData.data;
+
+            if (haPioggia) {
+                for (let py = 0; py < height; py++) {
+                    const lat = cellLats[py];
+                    for (let px = 0; px < width; px++) {
+                        const lon = cellLons[px];
+                        const valStimato = stimaIDWAlPunto(lon, lat, pts, cosLatMid);
+                        const idxCell = py * width + px;
+                        gridValues[idxCell] = valStimato;
+
+                        if (valStimato >= 0.2) {
+                            const [r, g, b, a] = valueToRGBA(valStimato, 240);
+                            const offset = idxCell * 4;
+                            data[offset] = r;
+                            data[offset + 1] = g;
+                            data[offset + 2] = b;
+                            data[offset + 3] = a;
+                        }
+                    }
+                }
+            }
+
+            idwGridData = {
+                values: gridValues,
+                width,
+                height,
+                minLon,
+                maxLon,
+                minLat: interpBounds.minLat,
+                maxLat: interpBounds.maxLat,
+                minMercY,
+                maxMercY,
+                cellLats,
+                cellLons,
+                pts,
+                cosLatMid
+            };
+            arealCacheByPolName = {};
+
+            if (pts.some(p => p.v >= 0.2)) {
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = width;
+                tempCanvas.height = height;
+                tempCanvas.getContext('2d').putImageData(imgData, 0, 0);
+
+                const outCanvas = document.createElement('canvas');
+                const outW = width * 2, outH = height * 2;
+                outCanvas.width = outW;
+                outCanvas.height = outH;
+                const octx = outCanvas.getContext('2d');
+                octx.imageSmoothingEnabled = true;
+                octx.imageSmoothingQuality = 'high';
+                octx.drawImage(tempCanvas, 0, 0, outW, outH);
+
+                const maskFeatures = (geoJsonBaciniUfficiali && Array.isArray(geoJsonBaciniUfficiali.features) && geoJsonBaciniUfficiali.features.length > 0)
+                    ? geoJsonBaciniUfficiali.features
+                    : (erGeoJsonFeature ? [erGeoJsonFeature] : []);
+
+                if (maskFeatures.length > 0) {
+                    const maskCanvas = document.createElement('canvas');
+                    maskCanvas.width = outW;
+                    maskCanvas.height = outH;
+                    const mctx = maskCanvas.getContext('2d');
+                    mctx.fillStyle = '#000000';
+                    maskFeatures.forEach(feat => {
+                        disegnaPercorsoGeoJson(mctx, feat, outW, outH, minLon, maxLon, minMercY, maxMercY);
+                        mctx.fill('evenodd');
+                    });
+
+                    octx.globalCompositeOperation = 'destination-in';
+                    octx.drawImage(maskCanvas, 0, 0);
+                    octx.globalCompositeOperation = 'source-over';
+                }
+
+                aggiornaOverlayLeaflet(outCanvas.toDataURL('image/png'), interpBounds);
+            } else {
+                aggiornaOverlayLeaflet(canvas.toDataURL('image/png'), interpBounds);
+            }
+        }
+
+        function aggiornaOverlayLeaflet(dataUrl, interpBounds) {
+            const b = interpBounds || calcolaBoundsBacini();
+            const bounds = [[b.minLat, b.minLon], [b.maxLat, b.maxLon]];
+            const op = parseFloat(document.getElementById('range-opacity').value) || 0.70;
+            if (idwOverlay) map.removeLayer(idwOverlay);
+            idwOverlay = L.imageOverlay(dataUrl, bounds, { opacity: op, interactive: false, pane: 'idwPane' });
+            if (document.getElementById('chk-interp').checked) idwOverlay.addTo(map);
+        }
+
+        function calcolaMediaArealeIDW(feature) {
+            if (!feature || !idwGridData) return null;
+
+            const cacheKey = feature.properties?.BACINO_AGG || '';
+            if (cacheKey && arealCacheByPolName[cacheKey]) {
+                return arealCacheByPolName[cacheKey];
+            }
+
+            const bbox = getFeatureBBox(feature);
+            const { values, width, height, minLon, maxLon, minMercY, maxMercY, cellLats, cellLons, pts, cosLatMid } = idwGridData;
+
+            const pxStart = Math.max(0, Math.floor(((bbox.minLon - minLon) / (maxLon - minLon)) * width));
+            const pxEnd = Math.min(width - 1, Math.ceil(((bbox.maxLon - minLon) / (maxLon - minLon)) * width));
+            const pyStart = Math.max(0, Math.floor(((maxMercY - latToMercY(bbox.maxLat)) / (maxMercY - minMercY)) * height));
+            const pyEnd = Math.min(height - 1, Math.ceil(((maxMercY - latToMercY(bbox.minLat)) / (maxMercY - minMercY)) * height));
+
+            let sumWeighted = 0;
+            let sumAreaW = 0;
+            let cellCount = 0;
+
+            for (let py = pyStart; py <= pyEnd; py++) {
+                const lat = cellLats[py];
+                const areaW = Math.cos(lat * Math.PI / 180);
+                for (let px = pxStart; px <= pxEnd; px++) {
+                    const lon = cellLons[px];
+                    if (puntoDentroFeature(lon, lat, feature)) {
+                        const v = values[py * width + px];
+                        sumWeighted += v * areaW;
+                        sumAreaW += areaW;
+                        cellCount++;
+                    }
+                }
+            }
+
+            let mediaAreale = 0;
+            let isCentroidFallback = false;
+            if (cellCount > 0 && sumAreaW > 0) {
+                mediaAreale = sumWeighted / sumAreaW;
+            } else {
+                const cLon = (bbox.minLon + bbox.maxLon) / 2;
+                const cLat = (bbox.minLat + bbox.maxLat) / 2;
+                mediaAreale = stimaIDWAlPunto(cLon, cLat, pts, cosLatMid);
+                cellCount = 1;
+                isCentroidFallback = true;
+            }
+
+            const kmq = Number(feature.properties?.KMQ) || 0;
+            const volumeMm3 = kmq > 0 ? (mediaAreale * kmq) / 1000 : null;
+
+            const res = {
+                mediaAreale,
+                volumeMm3,
+                kmq,
+                cellCount,
+                isCentroidFallback
+            };
+            if (cacheKey) arealCacheByPolName[cacheKey] = res;
+            return res;
+        }
+
+        // ============================================================
+        // 8. STATISTICHE BACINI (COERENTI CON LA VALIDAZIONE GERARCHICA)
+        // ============================================================
+        function calcolaStatistichePioggia(lista) {
+            if (!lista || lista.length === 0) {
+                return { media: 0, mediaPiovose: 0, max: 0, maxStaz: '-', min: 0, minStaz: '-', count: 0, rainCount: 0, fuoriCount: 0 };
+            }
+            let sum = 0, sumRain = 0, rainCount = 0, fuoriCount = 0;
+            let maxItem = lista[0], minItem = lista[0];
+
+            lista.forEach(s => {
+                sum += s.value;
+                if (s.value >= 0.2) { sumRain += s.value; rainCount++; }
+                if (s.fuoriDaTuttiPoligoni) fuoriCount++;
+                if (s.value > maxItem.value) maxItem = s;
+                if (s.value < minItem.value) minItem = s;
+            });
+
+            return {
+                media: sum / lista.length,
+                mediaPiovose: rainCount > 0 ? (sumRain / rainCount) : 0,
+                max: maxItem.value,
+                maxStaz: maxItem.nomestaz,
+                min: minItem.value,
+                minStaz: minItem.nomestaz,
+                count: lista.length,
+                rainCount,
+                fuoriCount
+            };
+        }
+
+        function ottieniStrutturaBacini() {
+            const mappa = {};
+
+            stazioniPioggia.forEach(s => {
+                const nomeB = s.bacino;
+                const nomeS = s.sottobacino || nomeB;
+                if (!mappa[nomeB]) {
+                    mappa[nomeB] = { nome: nomeB, stazioni: [], subMap: {} };
+                }
+                mappa[nomeB].stazioni.push(s);
+                if (!mappa[nomeB].subMap[nomeS]) {
+                    mappa[nomeB].subMap[nomeS] = { nome: nomeS, stazioni: [] };
+                }
+                mappa[nomeB].subMap[nomeS].stazioni.push(s);
+            });
+
+            return Object.values(mappa).map(b => {
+                const polB = trovaPoligonoPerBacino(b.nome);
+                const statsB = calcolaStatistichePioggia(b.stazioni);
+                const arealB = polB ? calcolaMediaArealeIDW(polB) : null;
+
+                const subList = Object.values(b.subMap).map(sb => {
+                    const isMainSub = normSimpleKey(sb.nome) === normSimpleKey(b.nome);
+                    const polS = isMainSub ? null : trovaPoligonoPerBacino(sb.nome);
+                    const arealS = polS ? calcolaMediaArealeIDW(polS) : null;
+                    return {
+                        nome: sb.nome,
+                        stazioni: sb.stazioni,
+                        stats: calcolaStatistichePioggia(sb.stazioni),
+                        areal: arealS
+                    };
+                });
+
+                return {
+                    nome: b.nome,
+                    stazioni: b.stazioni,
+                    stats: statsB,
+                    areal: arealB,
+                    sottobaciniList: subList
+                };
+            });
+        }
+
+        function popolaSelettoriBacini() {
+            const bacini = ottieniStrutturaBacini().sort((a, b) => a.nome.localeCompare(b.nome));
+            const selMap = document.getElementById('sel-bacino-mappa');
+            const selElenco = document.getElementById('filter-bacino-elenco');
+            const prevElenco = selElenco.value;
+
+            selMap.innerHTML = `<option value="">Tutta l'Emilia-Romagna (${bacini.length} bacini)</option>` +
+                bacini.map(b => {
+                    const pluvTxt = b.stats.count > 0 ? `${fmt(b.stats.media)} mm` : 'N/D';
+                    const arTxt = b.areal ? ` • Areale ${fmt(b.areal.mediaAreale)} mm` : '';
+                    return `<option value="${escHtml(b.nome)}">${escHtml(b.nome)} — Pluv. ${pluvTxt}${arTxt} (${b.stats.count})</option>`;
+                }).join('');
+
+            selElenco.innerHTML = `<option value="">Tutti i bacini (${bacini.length})</option>` +
+                bacini.map(b => `<option value="${escHtml(b.nome)}">${escHtml(b.nome)} (${b.stats.count})</option>`).join('');
+
+            if (bacini.some(b => b.nome === selectedBacino)) {
+                selMap.value = selectedBacino;
+            } else {
+                selectedBacino = '';
+                selectedSottobacino = '';
+            }
+            if (bacini.some(b => b.nome === prevElenco)) selElenco.value = prevElenco;
+
+            popolaSelettoreSottobacini();
+        }
+
+        function popolaSelettoreSottobacini() {
+            const selSub = document.getElementById('sel-sottobacino-mappa');
+            if (!selectedBacino) {
+                selSub.innerHTML = `<option value="">Tutti i sottobacini</option>`;
+                selSub.disabled = true;
+                return;
+            }
+            const bac = ottieniStrutturaBacini().find(b => b.nome === selectedBacino);
+            if (!bac) { selSub.disabled = true; return; }
+
+            const subs = [...bac.sottobaciniList].sort((a, b) => a.nome.localeCompare(b.nome));
+            selSub.innerHTML = `<option value="">Tutti i sottobacini di ${escHtml(selectedBacino)} (${subs.length})</option>` +
+                subs.map(sb => {
+                    const pluvTxt = sb.stats.count > 0 ? `${fmt(sb.stats.media)} mm` : 'N/D';
+                    return `<option value="${escHtml(sb.nome)}">${escHtml(sb.nome)} — Pluv. ${pluvTxt} (${sb.stats.count})</option>`;
+                }).join('');
+            selSub.disabled = false;
+
+            if (subs.some(sb => sb.nome === selectedSottobacino)) {
+                selSub.value = selectedSottobacino;
+            } else {
+                selectedSottobacino = '';
+            }
+        }
+
+        function apriDropdownRicercaBacini() {
+            aggiornaDropdownRicercaBacini();
+            document.getElementById('basin-search-dropdown').classList.add('open');
+        }
+
+        function chiudiDropdownRicercaBacini() {
+            document.getElementById('basin-search-dropdown').classList.remove('open');
+        }
+
+        function pulisciRicercaBacini() {
+            const inp = document.getElementById('search-bacino-mappa');
+            inp.value = '';
+            document.getElementById('btn-clear-search-bacino').style.display = 'none';
+            aggiornaDropdownRicercaBacini();
+            inp.focus();
+        }
+
+        function aggiornaDropdownRicercaBacini() {
+            const inp = document.getElementById('search-bacino-mappa');
+            const dd = document.getElementById('basin-search-dropdown');
+            const btnClear = document.getElementById('btn-clear-search-bacino');
+            const q = (inp.value || '').toLowerCase().trim();
+
+            btnClear.style.display = q ? 'block' : 'none';
+
+            const struttura = ottieniStrutturaBacini().sort((a, b) => a.nome.localeCompare(b.nome));
+            const baciniMatch = [];
+            const sottobaciniMatch = [];
+
+            struttura.forEach(b => {
+                const matchB = !q || b.nome.toLowerCase().includes(q);
+                if (matchB) baciniMatch.push(b);
+
+                b.sottobaciniList.forEach(sb => {
+                    if (sb.nome.toLowerCase() === b.nome.toLowerCase()) return;
+                    const matchS = !q || sb.nome.toLowerCase().includes(q) || b.nome.toLowerCase().includes(q);
+                    if (matchS) {
+                        sottobaciniMatch.push({ bacino: b.nome, sub: sb });
+                    }
+                });
+            });
+
+            if (baciniMatch.length === 0 && sottobaciniMatch.length === 0) {
+                dd.innerHTML = `<div style="padding:12px; font-size:12.5px; color:var(--muted); text-align:center;">Nessun bacino o sottobacino trovato per "${escHtml(inp.value)}"</div>`;
+                dd.classList.add('open');
+                return;
+            }
+
+            let html = '';
+            if (baciniMatch.length > 0) {
+                html += `<div class="bsd-group-label">Bacini (${baciniMatch.length})</div>`;
+                html += baciniMatch.map(b => {
+                    const bEnc = encodeURIComponent(b.nome);
+                    const arInfo = b.areal ? ` • Areale ${fmt(b.areal.mediaAreale)} mm` : '';
+                    const pluvTxt = b.stats.count > 0 ? `Pluv. ${fmt(b.stats.media)} mm` : 'Pluv. N/D';
+                    return `
+                    <div class="bsd-item" onclick="selezionaDaRicercaBacini(decodeURIComponent('${bEnc}'), '')">
+                        <div>
+                            <div class="bsd-item-title">🏞️ ${escHtml(b.nome)}</div>
+                            <div class="bsd-item-sub">${b.sottobaciniList.length} sottobacini • ${b.stats.count} pluv.${arInfo}</div>
+                        </div>
+                        <span class="bsd-item-mm">${pluvTxt}</span>
+                    </div>`;
+                }).join('');
+            }
+
+            if (sottobaciniMatch.length > 0) {
+                sottobaciniMatch.sort((a, b) => a.sub.nome.localeCompare(b.sub.nome));
+                html += `<div class="bsd-group-label">Sottobacini (${sottobaciniMatch.length})</div>`;
+                html += sottobaciniMatch.map(item => {
+                    const bEnc = encodeURIComponent(item.bacino);
+                    const sEnc = encodeURIComponent(item.sub.nome);
+                    const pluvTxt = item.sub.stats.count > 0 ? `Pluv. ${fmt(item.sub.stats.media)} mm` : 'Pluv. N/D';
+                    return `
+                    <div class="bsd-item" onclick="selezionaDaRicercaBacini(decodeURIComponent('${bEnc}'), decodeURIComponent('${sEnc}'))">
+                        <div>
+                            <div class="bsd-item-title">▸ ${escHtml(item.sub.nome)}</div>
+                            <div class="bsd-item-sub">Bacino: ${escHtml(item.bacino)} • ${item.sub.stats.count} pluviometri</div>
+                        </div>
+                        <span class="bsd-item-mm">${pluvTxt}</span>
+                    </div>`;
+                }).join('');
+            }
+
+            dd.innerHTML = html;
+            dd.classList.add('open');
+        }
+
+        function selezionaDaRicercaBacini(bacino, sottobacino = '') {
+            selectedBacino = bacino;
+            selectedSottobacino = sottobacino;
+            selectedPolygonFeature = trovaPoligonoPerBacino(bacino);
+
+            document.getElementById('sel-bacino-mappa').value = bacino;
+            popolaSelettoreSottobacini();
+            if (sottobacino) {
+                document.getElementById('sel-sottobacino-mappa').value = sottobacino;
+            }
+
+            const inp = document.getElementById('search-bacino-mappa');
+            inp.value = sottobacino ? `${bacino} › ${sottobacino}` : bacino;
+            document.getElementById('btn-clear-search-bacino').style.display = 'block';
+            chiudiDropdownRicercaBacini();
+
+            aggiornaPannelloMediaBacino();
+            disegnaPoligoniBacini();
+            disegnaPluviometriMappa();
+            zoomSuBacinoSelezionato();
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('basin-search-wrap');
+            if (wrap && !wrap.contains(e.target)) {
+                chiudiDropdownRicercaBacini();
+            }
+        });
+
+        function onCambiaBacinoMappa() {
+            selectedBacino = document.getElementById('sel-bacino-mappa').value;
+            selectedSottobacino = '';
+            selectedPolygonFeature = selectedBacino ? trovaPoligonoPerBacino(selectedBacino) : null;
+            document.getElementById('search-bacino-mappa').value = selectedBacino || '';
+            document.getElementById('btn-clear-search-bacino').style.display = selectedBacino ? 'block' : 'none';
+            popolaSelettoreSottobacini();
+            aggiornaPannelloMediaBacino();
+            disegnaPoligoniBacini();
+            disegnaPluviometriMappa();
+            if (selectedBacino) zoomSuBacinoSelezionato();
+        }
+
+        function onCambiaSottobacinoMappa() {
+            selectedSottobacino = document.getElementById('sel-sottobacino-mappa').value;
+            selectedPolygonFeature = selectedBacino ? trovaPoligonoPerBacino(selectedBacino) : null;
+            document.getElementById('search-bacino-mappa').value = selectedSottobacino
+                ? `${selectedBacino} › ${selectedSottobacino}`
+                : (selectedBacino || '');
+            aggiornaPannelloMediaBacino();
+            disegnaPoligoniBacini();
+            disegnaPluviometriMappa();
+            if (selectedBacino) zoomSuBacinoSelezionato();
+        }
+
+        function resetSelezioneBacino() {
+            selectedBacino = '';
+            selectedSottobacino = '';
+            selectedPolygonFeature = null;
+            document.getElementById('sel-bacino-mappa').value = '';
+            document.getElementById('search-bacino-mappa').value = '';
+            document.getElementById('btn-clear-search-bacino').style.display = 'none';
+            chiudiDropdownRicercaBacini();
+            popolaSelettoreSottobacini();
+            aggiornaPannelloMediaBacino();
+            disegnaPoligoniBacini();
+            disegnaPluviometriMappa();
+            fitTuttiIBacini();
+        }
+
+        function haSelezioneAttiva() {
+            return Boolean(selectedBacino || selectedPolygonFeature);
+        }
+
+        function ottieniStazioniFiltrateBacino() {
+            if (selectedBacino && selectedSottobacino) {
+                return stazioniPioggia.filter(s => s.bacino === selectedBacino && s.sottobacino === selectedSottobacino);
+            }
+            if (selectedBacino) {
+                return stazioniPioggia.filter(s => s.bacino === selectedBacino);
+            }
+            if (selectedPolygonFeature) {
+                return stazioniPioggia.filter(s => !s.overrideBacino && puntoDentroFeature(s.lon, s.lat, selectedPolygonFeature));
+            }
+            return stazioniPioggia;
+        }
+
+        function aggiornaPannelloMediaBacino() {
+            const panel = document.getElementById('basin-result-panel');
+            const btnZoom = document.getElementById('btn-zoom-bacino');
+            const btnReset = document.getElementById('btn-reset-bacino');
+
+            if (!haSelezioneAttiva()) {
+                panel.classList.remove('visible');
+                btnZoom.disabled = true;
+                btnReset.style.display = 'none';
+                return;
+            }
+
+            const lista = ottieniStazioniFiltrateBacino();
+            const stats = calcolaStatistichePioggia(lista);
+
+            const isSubDiverso = selectedSottobacino && normSimpleKey(selectedSottobacino) !== normSimpleKey(selectedBacino);
+            const polAreale = isSubDiverso
+                ? null
+                : (selectedPolygonFeature || trovaPoligonoPerBacino(selectedBacino));
+
+            const arealStats = polAreale ? calcolaMediaArealeIDW(polAreale) : null;
+            const kmqStr = (arealStats && arealStats.kmq > 0)
+                ? ` • Area ${Math.round(arealStats.kmq)} km²`
+                : '';
+
+            panel.classList.add('visible');
+            btnZoom.disabled = false;
+            btnReset.style.display = 'inline-block';
+
+            const titolo = selectedBacino
+                ? (selectedSottobacino ? `${selectedBacino} › ${selectedSottobacino}` : selectedBacino)
+                : (selectedPolygonFeature?.properties?.BACINO_AGG || 'Area selezionata');
+
+            document.getElementById('basin-res-title').textContent = titolo;
+            document.getElementById('basin-res-window').textContent = `Cumulata ${WINDOWS_CONFIG[currentWindow].label}${kmqStr}`;
+
+            document.getElementById('bres-media').textContent = stats.count > 0 ? `${fmt(stats.media)} mm` : 'N/D';
+            if (stats.count === 0) {
+                document.getElementById('bres-count').textContent = '0 pluviometri nell\'area';
+            } else if (stats.fuoriCount > 0) {
+                document.getElementById('bres-count').textContent = `su ${stats.count} pluv. (${stats.fuoriCount} da anagrafica)`;
+            } else {
+                document.getElementById('bres-count').textContent = `su ${stats.count} pluviometri nel poligono`;
+            }
+
+            if (arealStats) {
+                document.getElementById('bres-areale').textContent = `${fmt(arealStats.mediaAreale)} mm`;
+                document.getElementById('bres-areale-sub').textContent = arealStats.isCentroidFallback
+                    ? 'stima al centroide poligono'
+                    : `su ${arealStats.cellCount} celle griglia IDW`;
+            } else {
+                document.getElementById('bres-areale').textContent = 'N/D';
+                document.getElementById('bres-areale-sub').textContent = 'poligono sottobacino non disp.';
+            }
+
+            if (arealStats && arealStats.volumeMm3 !== null) {
+                document.getElementById('bres-volume').textContent = `${fmt2(arealStats.volumeMm3)} Mm³`;
+                document.getElementById('bres-volume-sub').textContent = `su ${Math.round(arealStats.kmq)} km² di bacino`;
+            } else {
+                document.getElementById('bres-volume').textContent = 'N/D';
+                document.getElementById('bres-volume-sub').textContent = 'superficie non disponibile';
+            }
+
+            document.getElementById('bres-max').textContent = stats.count > 0 ? `${fmt(stats.max)} mm` : 'N/D';
+            document.getElementById('bres-max-staz').textContent = stats.maxStaz;
+
+            document.getElementById('bres-media-rain').textContent = stats.count > 0 ? `${fmt(stats.mediaPiovose)} mm` : 'N/D';
+            document.getElementById('bres-rain-count').textContent = `${stats.rainCount} con pioggia ≥ 0,2 mm`;
+        }
+
+        function zoomSuBacinoSelezionato() {
+            if (!map || !haSelezioneAttiva()) return;
+            const lista = ottieniStazioniFiltrateBacino();
+            const bounds = L.latLngBounds([]);
+
+            if (!selectedSottobacino) {
+                const pol = selectedPolygonFeature || trovaPoligonoPerBacino(selectedBacino);
+                if (pol) {
+                    const b = L.geoJSON(pol).getBounds();
+                    if (b.isValid()) bounds.extend(b);
+                }
+            }
+            lista.forEach(s => bounds.extend([s.lat, s.lon]));
+
+            if (bounds.isValid()) {
+                map.fitBounds(bounds.pad(0.18), { maxZoom: 12 });
+            }
+        }
+
+        function selezionaBacinoEMostraMappa(bacino, sottobacino = '') {
+            selectedBacino = bacino;
+            selectedSottobacino = sottobacino;
+            selectedPolygonFeature = trovaPoligonoPerBacino(bacino);
+
+            document.getElementById('sel-bacino-mappa').value = bacino;
+            popolaSelettoreSottobacini();
+            if (sottobacino) document.getElementById('sel-sottobacino-mappa').value = sottobacino;
+            document.getElementById('search-bacino-mappa').value = sottobacino ? `${bacino} › ${sottobacino}` : bacino;
+            document.getElementById('btn-clear-search-bacino').style.display = 'block';
+            aggiornaPannelloMediaBacino();
+            disegnaPoligoniBacini();
+            disegnaPluviometriMappa();
+            cambiaTab('mappa');
+            setTimeout(() => zoomSuBacinoSelezionato(), 180);
+        }
+
+        // ============================================================
+        // 9. RENDER BOX VALORI MM (SENZA PALLINI) + HOVER NOME PLUVIOMETRO
+        // ============================================================
+        function disegnaPluviometriMappa() {
+            if (!labelsLayer) return;
+            labelsLayer.clearLayers();
+
+            const filtroAttivo = haSelezioneAttiva();
+            const filtratiSet = filtroAttivo
+                ? new Set(ottieniStazioniFiltrateBacino().map(s => s.idstazione))
+                : null;
+
+            stazioniPioggia.forEach(s => {
+                const inFiltro = !filtroAttivo || filtratiSet.has(s.idstazione);
+                const colors = getRainStyleColors(s.value);
+
+                const idSafe = s.idstazione.replace(/'/g, "\\'");
+                const comuneTxt = s.comune ? `<small style="color:#475569;">Comune: <b>${escHtml(s.comune)}</b></small><br>` : '';
+                const riassegnatoTxt = s.riassegnatoDaArpae
+                    ? `<small class="st-arpae-note">Anagrafica ARPAE: ${escHtml(s.anagraficaArpaeLabel)}</small><br>`
+                    : '';
+                const fuoriTag = s.fuoriDaTuttiPoligoni ? ` <span style="color:#b45309;">(fuori poligono)</span>` : '';
+
+                const boxClasses = [
+                    'rain-label-icon',
+                    !inFiltro ? 'dimmed' : '',
+                    (filtroAttivo && inFiltro) ? 'selected-box' : ''
+                ].filter(Boolean).join(' ');
+
+                const lbl = L.marker([s.lat, s.lon], {
+                    interactive: true,
+                    icon: L.divIcon({
+                        className: 'rain-label-marker',
+                        html: `<div class="${boxClasses}" style="background-color:${colors.bg}; color:${colors.text};"><span class="rl-val">${fmt(s.value)}</span><span class="rl-name">• ${escHtml(s.nomestaz)}</span></div>`,
+                        iconSize: null
+                    })
+                });
+
+                lbl.bindPopup(`
+                    <div style="min-width: 210px; font-family: sans-serif;">
+                        <b>${escHtml(s.nomestaz)}</b><br>
+                        <small style="color:#1d4ed8; font-weight:700;">${escHtml(s.bacino)} › ${escHtml(s.sottobacino)}</small><br>
+                        ${riassegnatoTxt}
+                        ${comuneTxt}
+                        Pioggia (${WINDOWS_CONFIG[currentWindow].label}):
+                        <b style="font-size:15px;">${fmt(s.value)} mm</b><br>
+                        <small style="color:#64748b;">ID: ${escHtml(s.idstazione)} • ${s.lat.toFixed(3)}, ${s.lon.toFixed(3)}${fuoriTag}</small>
+                        <div style="margin-top:8px;">
+                            <button class="btn-mini primary" style="width:100%;"
+                                onclick="apriGrafico('${idSafe}')">📊 Apri grafico pioggia</button>
+                        </div>
+                    </div>
+                `);
+
+                lbl.on('mouseover', () => lbl.setZIndexOffset(10000));
+                lbl.on('mouseout', () => lbl.setZIndexOffset(0));
+                labelsLayer.addLayer(lbl);
+            });
+
+            aggiornaVisibilitaLayer();
+        }
+
+        function aggiornaKPI() {
+            const stats = calcolaStatistichePioggia(stazioniPioggia);
+            document.getElementById('kpi-max').textContent = `${fmt(stats.max)} mm`;
+            document.getElementById('kpi-max-staz').textContent = stats.maxStaz;
+            document.getElementById('kpi-rain-count').textContent = `${stats.rainCount}`;
+            document.getElementById('kpi-total-staz').textContent = `su ${stats.count} pluviometri attivi`;
+            document.getElementById('kpi-avg').textContent = `${fmt(stats.media)} mm`;
+            document.getElementById('kpi-window-label').textContent = historyMode && historyTimestamp
+                ? `Media regionale (${WINDOWS_CONFIG[currentWindow].label} al ${formatDataOraIt(historyTimestamp)})`
+                : `Media su tutta la regione (${WINDOWS_CONFIG[currentWindow].label})`;
+        }
+
+        function renderBacini() {
+            const q = (document.getElementById('search-bacini').value || '').toLowerCase().trim();
+            const sortMode = document.getElementById('sort-bacini').value;
+            let bacini = ottieniStrutturaBacini();
+
+            if (q) {
+                bacini = bacini.map(b => {
+                    const matchB = b.nome.toLowerCase().includes(q);
+                    if (matchB) return b;
+                    const subsFiltrati = b.sottobaciniList
+                        .map(sb => {
+                            if (sb.nome.toLowerCase().includes(q)) return sb;
+                            const stFilt = sb.stazioni.filter(s =>
+                                s.nomestaz.toLowerCase().includes(q) ||
+                                (s.comune && s.comune.toLowerCase().includes(q))
+                            );
+                            if (stFilt.length === 0) return null;
+                            return { ...sb, stazioni: stFilt, stats: calcolaStatistichePioggia(stFilt) };
+                        })
+                        .filter(Boolean);
+                    if (subsFiltrati.length === 0) return null;
+                    const allSt = subsFiltrati.flatMap(sb => sb.stazioni);
+                    return { ...b, stazioni: allSt, stats: calcolaStatistichePioggia(allSt), sottobaciniList: subsFiltrati };
+                }).filter(Boolean);
+            }
+
+            const sorter = (a, b) => {
+                if (sortMode === 'nome') return a.nome.localeCompare(b.nome);
+                if (sortMode === 'max') return b.stats.max - a.stats.max || b.stats.media - a.stats.media;
+                if (sortMode === 'areale') {
+                    const aVal = a.areal ? a.areal.mediaAreale : -1;
+                    const bVal = b.areal ? b.areal.mediaAreale : -1;
+                    return bVal - aVal || b.stats.media - a.stats.media;
+                }
+                if (sortMode === 'volume') {
+                    const aVol = (a.areal && a.areal.volumeMm3 !== null) ? a.areal.volumeMm3 : -1;
+                    const bVol = (b.areal && b.areal.volumeMm3 !== null) ? b.areal.volumeMm3 : -1;
+                    return bVol - aVol || b.stats.media - a.stats.media;
+                }
+                const aM = a.stats.count > 0 ? a.stats.media : -1;
+                const bM = b.stats.count > 0 ? b.stats.media : -1;
+                return bM - aM || b.stats.max - a.stats.max;
+            };
+            bacini.sort(sorter);
+
+            const box = document.getElementById('bacini-list');
+            if (bacini.length === 0) {
+                box.innerHTML = `<div style="background:white; padding:24px; text-align:center; border-radius:10px; color:var(--muted);">Nessun bacino trovato.</div>`;
+                return;
+            }
+
+            box.innerHTML = bacini.map((b, bIdx) => {
+                const hasPluvB = b.stats.count > 0;
+                const bgB = hasPluvB ? valueToHex(b.stats.media) : '#e2e8f0';
+                const txtB = hasPluvB ? (isBadgeTextDark(b.stats.media) ? '#0f172a' : '#ffffff') : '#334155';
+                const subsOrd = [...b.sottobaciniList].sort(sorter);
+                const bDomId = `bac-card-${bIdx}`;
+                const bEnc = encodeURIComponent(b.nome);
+
+                let arealPillsHtml = '';
+                if (b.areal) {
+                    const bgAr = valueToHex(b.areal.mediaAreale);
+                    const txtAr = isBadgeTextDark(b.areal.mediaAreale) ? '#0f172a' : '#ffffff';
+                    arealPillsHtml += `
+                        <span class="avg-pill" title="Media areale pesata sui pixel IDW dentro il poligono"
+                            style="background:${b.areal.mediaAreale >= 0.2 ? bgAr : '#e2e8f0'}; color:${b.areal.mediaAreale >= 0.2 ? txtAr : '#334155'};">
+                            Areale: ${fmt(b.areal.mediaAreale)} mm
+                        </span>`;
+                    if (b.areal.volumeMm3 !== null) {
+                        arealPillsHtml += `<span class="vol-pill" title="Volume totale di pioggia caduto sul bacino">${fmt2(b.areal.volumeMm3)} Mm³</span>`;
+                    }
+                }
+
+                const subsHtml = subsOrd.map((sb, sIdx) => {
+                    const hasPluvS = sb.stats.count > 0;
+                    const bgS = hasPluvS ? valueToHex(sb.stats.media) : '#e2e8f0';
+                    const txtS = hasPluvS ? (isBadgeTextDark(sb.stats.media) ? '#0f172a' : '#ffffff') : '#334155';
+                    const sbDomId = `sub-card-${bIdx}-${sIdx}`;
+                    const sbEnc = encodeURIComponent(sb.nome);
+                    const stOrd = [...sb.stazioni].sort((a, b) => b.value - a.value || a.nomestaz.localeCompare(b.nomestaz));
+
+                    const stRows = stOrd.length > 0 ? stOrd.map(s => {
+                        const bgSt = valueToHex(s.value);
+                        const txtSt = isBadgeTextDark(s.value) ? '#0f172a' : '#ffffff';
+                        const idSafe = s.idstazione.replace(/'/g, "\\'");
+                        const extraNotes = [];
+                        if (s.riassegnatoDaArpae) {
+                            extraNotes.push(`<span class="st-arpae-note">Anagrafica ARPAE: ${escHtml(s.anagraficaArpaeLabel)}</span>`);
+                        }
+                        if (s.fuoriDaTuttiPoligoni) {
+                            extraNotes.push(`<span class="st-arpae-note">fuori poligono</span>`);
+                        }
+                        const notesHtml = extraNotes.length > 0 ? ' • ' + extraNotes.join(' • ') : '';
+                        return `
+                        <div class="station-row" style="border-left-color:${bgSt}; padding:7px 10px;">
+                            <div>
+                                <div class="st-name" style="font-size:13.5px;">${escHtml(s.nomestaz)}</div>
+                                <div class="st-meta">${s.comune ? escHtml(s.comune) + ' • ' : ''}ID ${escHtml(s.idstazione)}${notesHtml}</div>
+                            </div>
+                            <div class="st-right">
+                                <span class="mm-badge" style="font-size:13px; min-width:68px; background:${s.value >= 0.2 ? bgSt : '#f1f5f9'}; color:${s.value >= 0.2 ? txtSt : '#475569'};">
+                                    ${fmt(s.value)} mm
+                                </span>
+                                <button class="btn-mini" onclick="vaiSuMappa(${s.lat}, ${s.lon})">🗺️</button>
+                                <button class="btn-mini" onclick="apriGrafico('${idSafe}')">📊</button>
+                            </div>
+                        </div>`;
+                    }).join('') : `<div style="font-size:12px; color:var(--muted); padding:6px 4px;">Nessun pluviometro associato a questo sottobacino.</div>`;
+
+                    return `
+                    <div class="subbasin-card ${q ? '' : 'collapsed'}" id="${sbDomId}">
+                        <div class="subbasin-header" onclick="document.getElementById('${sbDomId}').classList.toggle('collapsed')">
+                            <div>
+                                <div class="subbasin-name">▸ ${escHtml(sb.nome)}</div>
+                                <div style="font-size:11.5px; color:var(--muted);">
+                                    ${sb.stats.count} pluviometri (${sb.stats.rainCount} con pioggia) • Max: <b>${hasPluvS ? fmt(sb.stats.max) + ' mm' : 'N/D'}</b>
+                                </div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <span class="avg-pill" style="background:${hasPluvS && sb.stats.media >= 0.2 ? bgS : '#e2e8f0'}; color:${hasPluvS && sb.stats.media >= 0.2 ? txtS : '#334155'};">
+                                    Pluv.: ${hasPluvS ? fmt(sb.stats.media) + ' mm' : 'N/D'}
+                                </span>
+                                <button class="btn-mini" title="Mostra sottobacino sulla mappa"
+                                    onclick="event.stopPropagation(); selezionaBacinoEMostraMappa(decodeURIComponent('${bEnc}'), decodeURIComponent('${sbEnc}'))">🗺️</button>
+                            </div>
+                        </div>
+                        <div class="subbasin-body">${stRows}</div>
+                    </div>`;
+                }).join('');
+
+                const fuoriNote = b.stats.fuoriCount > 0 ? ` (${b.stats.fuoriCount} da anagrafica)` : '';
+
+                return `
+                <div class="basin-card ${q ? '' : 'collapsed'}" id="${bDomId}">
+                    <div class="basin-header" onclick="document.getElementById('${bDomId}').classList.toggle('collapsed')">
+                        <div class="basin-header-left">
+                            <div class="basin-name">🏞️ ${escHtml(b.nome)}</div>
+                            <div class="basin-meta">
+                                ${b.sottobaciniList.length} sottobacini • ${b.stats.count} pluviometri${fuoriNote}${b.areal && b.areal.kmq > 0 ? ' • ' + Math.round(b.areal.kmq) + ' km²' : ''} • Max: <b>${hasPluvB ? fmt(b.stats.max) + ' mm' : 'N/D'}</b>${hasPluvB ? ' (' + escHtml(b.stats.maxStaz) + ')' : ''}
+                            </div>
+                        </div>
+                        <div class="basin-header-right">
+                            <span class="avg-pill" title="Media aritmetica dei pluviometri del bacino"
+                                style="background:${hasPluvB && b.stats.media >= 0.2 ? bgB : '#e2e8f0'}; color:${hasPluvB && b.stats.media >= 0.2 ? txtB : '#334155'};">
+                                Pluv.: ${hasPluvB ? fmt(b.stats.media) + ' mm' : 'N/D'}
+                            </span>
+                            ${arealPillsHtml}
+                            <button class="btn-mini primary"
+                                onclick="event.stopPropagation(); selezionaBacinoEMostraMappa(decodeURIComponent('${bEnc}'))">🗺️ Mappa</button>
+                        </div>
+                    </div>
+                    <div class="basin-body">${subsHtml}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderElenco() {
+            const q = (document.getElementById('search-stazioni').value || '').toLowerCase().trim();
+            const onlyRain = document.getElementById('chk-only-rain').checked;
+            const filterBac = document.getElementById('filter-bacino-elenco').value;
+
+            const filtrate = stazioniPioggia
+                .filter(s =>
+                    (!onlyRain || s.value >= 0.2) &&
+                    (!filterBac || s.bacino === filterBac) &&
+                    (!q || s.nomestaz.toLowerCase().includes(q) || s.bacino.toLowerCase().includes(q) || s.sottobacino.toLowerCase().includes(q) || (s.comune && s.comune.toLowerCase().includes(q)) || s.idstazione.includes(q))
+                )
+                .sort((a, b) => b.value - a.value || a.nomestaz.localeCompare(b.nomestaz));
+
+            const box = document.getElementById('station-list');
+            if (filtrate.length === 0) {
+                box.innerHTML = `<div style="background:white; padding:24px; text-align:center; border-radius:10px; color:var(--muted);">Nessun pluviometro trovato con i filtri attuali.</div>`;
+                return;
+            }
+
+            box.innerHTML = filtrate.slice(0, 200).map(s => {
+                const bg = valueToHex(s.value);
+                const textColor = isBadgeTextDark(s.value) ? '#0f172a' : '#ffffff';
+                const idSafe = s.idstazione.replace(/'/g, "\\'");
+                const extraNotes = [];
+                if (s.riassegnatoDaArpae) {
+                    extraNotes.push(`<span class="st-arpae-note">Anagrafica ARPAE: ${escHtml(s.anagraficaArpaeLabel)}</span>`);
+                }
+                if (s.fuoriDaTuttiPoligoni) {
+                    extraNotes.push(`<span class="st-arpae-note">fuori poligono</span>`);
+                }
+                const notesHtml = extraNotes.length > 0 ? ' • ' + extraNotes.join(' • ') : '';
+                return `
+                <div class="station-row" style="border-left-color: ${bg};">
+                    <div>
+                        <div class="st-name">${escHtml(s.nomestaz)}</div>
+                        <span class="st-basin-tag">${escHtml(s.bacino)} › ${escHtml(s.sottobacino)}</span>
+                        <div class="st-meta">${s.comune ? escHtml(s.comune) + ' • ' : ''}ID ${escHtml(s.idstazione)} • Lat ${s.lat.toFixed(3)}, Lon ${s.lon.toFixed(3)}${notesHtml}</div>
+                    </div>
+                    <div class="st-right">
+                        <span class="mm-badge" style="background:${s.value >= 0.2 ? bg : '#f1f5f9'}; color:${s.value >= 0.2 ? textColor : '#475569'};">
+                            ${fmt(s.value)} mm
+                        </span>
+                        <button class="btn-mini" title="Mostra su mappa" onclick="vaiSuMappa(${s.lat}, ${s.lon})">🗺️</button>
+                        <button class="btn-mini" title="Grafico pioggia" onclick="apriGrafico('${idSafe}')">📊</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function apriGrafico(idStazione) {
+            const s = stazioniPioggia.find(x => x.idstazione === String(idStazione));
+            if (!s) return;
+
+            const ore = WINDOWS_CONFIG[currentWindow].chartHours || 24;
+            const refEnd = (historyMode && historyTimestamp) ? historyTimestamp : Date.now();
+            const titoloRef = historyMode && historyTimestamp
+                ? `fino al ${formatDataOraIt(refEnd)} (${ore}h)`
+                : `ultime ${ore}h`;
+
+            document.getElementById('chart-title').textContent = `📊 ${s.nomestaz} (${s.sottobacino} — ${titoloRef})`;
+            document.getElementById('chart-status').textContent = 'Scaricamento serie storica 15 min da ARPAE...';
+            document.getElementById('modal-grafico').classList.add('open');
+
+            const fine = refEnd + 15 * 60 * 1000;
+            const inizio = refEnd - ore * 60 * 60 * 1000;
+            const url = `https://allertameteo.regione.emilia-romagna.it/o/api/allerta/get-time-series?stazione=${encodeURIComponent(idStazione)}&variabile=1,0,900/1,-,-,-/B13011&timeStart=${inizio}&timeEnd=${fine}&_=${Date.now()}`;
+
+            try {
+                const r = await fetch(url, { cache: 'no-store' });
+                const dati = await r.json();
+                if (!Array.isArray(dati) || dati.length === 0) {
+                    document.getElementById('chart-status').textContent = 'Nessun dato storico disponibile per questo pluviometro nel periodo selezionato.';
+                    return;
+                }
+
+                const punti = dati
+                    .map(p => ({ t: Number(p.t ?? p.time ?? p.timestamp ?? p[0]), v: Number(p.v ?? p.value ?? p[1]) }))
+                    .filter(p => Number.isFinite(p.t) && Number.isFinite(p.v))
+                    .sort((a, b) => a.t - b.t);
+
+                let cum = 0;
+                const labels = [], vals15m = [], valsCum = [];
+                punti.forEach(p => {
+                    const v = Math.max(0, p.v);
+                    cum += v;
+                    const lblTime = (ore >= 24 || historyMode)
+                        ? formatDataOraIt(p.t)
+                        : new Date(p.t).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+                    labels.push(lblTime);
+                    vals15m.push(Number(v.toFixed(1)));
+                    valsCum.push(Number(cum.toFixed(1)));
+                });
+
+                const arpaeExtra = s.riassegnatoDaArpae ? ` (Anagrafica ARPAE: ${s.anagraficaArpaeLabel})` : '';
+                document.getElementById('chart-status').textContent =
+                    `Bacino: ${s.bacino} › ${s.sottobacino}${arpaeExtra}${s.comune ? ' • ' + s.comune : ''} • Cumulata (${ore}h): ${fmt(cum)} mm • Picco 15 min: ${fmt(Math.max(0, ...vals15m))} mm`;
+
+                const ctx = document.getElementById('rain-chart').getContext('2d');
+                if (chartInstance) chartInstance.destroy();
+                chartInstance = new Chart(ctx, {
+                    data: {
+                        labels,
+                        datasets: [
+                            { type: 'bar', label: 'Pioggia 15 min (mm)', data: vals15m, backgroundColor: 'rgba(14, 165, 233, 0.75)', yAxisID: 'y' },
+                            { type: 'line', label: 'Cumulata progressiva (mm)', data: valsCum, borderColor: '#dc2626', backgroundColor: 'rgba(220, 38, 38, 0.08)', borderWidth: 2.2, pointRadius: 0, fill: true, yAxisID: 'y1' }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        scales: {
+                            x: { ticks: { maxTicksLimit: 10 } },
+                            y: { position: 'left', beginAtZero: true, title: { display: true, text: 'mm / 15 min' } },
+                            y1: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: 'Cumulata (mm)' } }
+                        }
+                    }
+                });
+            } catch (e) {
+                document.getElementById('chart-status').textContent = 'Errore nel caricamento del grafico storico.';
+            }
+        }
+
+        function chiudiGrafico() {
+            document.getElementById('modal-grafico').classList.remove('open');
+        }
+
+        // ============================================================
+        // 10. CONTROLLI UI E INIZIALIZZAZIONE
+        // ============================================================
+        function setLoading(show, msg = '') {
+            const el = document.getElementById('map-loading');
+            el.classList.toggle('visible', show);
+            if (msg) document.getElementById('loading-msg').textContent = msg;
+        }
+
+        function cambiaFinestra(win) {
+            currentWindow = win;
+            document.querySelectorAll('.win-btn').forEach(b => b.classList.toggle('active', b.dataset.win === win));
+            caricaPioggia(false);
+        }
+
+        function cambiaTab(tab) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('page-' + tab).classList.add('active');
+            document.getElementById('tab-' + tab).classList.add('active');
+            if (tab === 'mappa' && map) {
+                setTimeout(() => map.invalidateSize(), 120);
+            }
+        }
+
+        function vaiSuMappa(lat, lon) {
+            cambiaTab('mappa');
+            setTimeout(() => map.setView([lat, lon], 12), 150);
+        }
+
+        function aggiornaVisibilitaLayer() {
+            if (!map) return;
+            const showInterp = document.getElementById('chk-interp').checked;
+            const showBacini = document.getElementById('chk-bacini').checked;
+            const showMarkers = document.getElementById('chk-markers').checked;
+
+            if (idwOverlay) {
+                if (showInterp && !map.hasLayer(idwOverlay)) idwOverlay.addTo(map);
+                if (!showInterp && map.hasLayer(idwOverlay)) map.removeLayer(idwOverlay);
+            }
+            if (baciniPolygonsLayer) {
+                if (showBacini && !map.hasLayer(baciniPolygonsLayer)) baciniPolygonsLayer.addTo(map);
+                if (!showBacini && map.hasLayer(baciniPolygonsLayer)) map.removeLayer(baciniPolygonsLayer);
+            }
+            if (!showBacini && document.getElementById('chk-select-bacini').checked) {
+                document.getElementById('chk-select-bacini').checked = false;
+                document.getElementById('lbl-select-bacini').classList.remove('select-mode-on');
+            }
+
+            if (showMarkers && !map.hasLayer(labelsLayer)) labelsLayer.addTo(map);
+            if (!showMarkers && map.hasLayer(labelsLayer)) map.removeLayer(labelsLayer);
+        }
+
+        function aggiornaOpacita(val) {
+            if (idwOverlay) idwOverlay.setOpacity(parseFloat(val));
+        }
+
+        function toggleSimulazione() {
+            if (historyMode) {
+                fermaReplay();
+                historyMode = false;
+                historyTimestamp = null;
+                document.getElementById('btn-storico').classList.remove('hist-active');
+                document.getElementById('replay-bar').classList.remove('visible');
+            }
+            simulationMode = !simulationMode;
+            document.getElementById('btn-simula').classList.toggle('sim-active', simulationMode);
+            document.getElementById('sim-banner').style.display = simulationMode ? 'flex' : 'none';
+            caricaPioggia(false);
+        }
+
+        function centraSuPosizione() {
+            if (!navigator.geolocation) return alert('GPS non supportato.');
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    const { latitude, longitude } = pos.coords;
+                    userMarkerLayer.clearLayers();
+                    L.circleMarker([latitude, longitude], {
+                        radius: 8, fillColor: '#2563eb', color: '#ffffff', weight: 3, fillOpacity: 1
+                    }).bindPopup('📍 La tua posizione').addTo(userMarkerLayer).openPopup();
+                    map.setView([latitude, longitude], 11);
+                },
+                () => alert('Impossibile rilevare la posizione GPS.'),
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        async function initApp() {
+            map = L.map('map', { zoomSnap: 0.1, zoomDelta: 0.5 }).setView([44.45, 11.15], 8.6);
+
+            // Terzo pulsante sotto + e - per adattare l'area di visualizzazione ai confini dei bacini
+            const FitBasinsControl = L.Control.extend({
+                options: { position: 'topleft' },
+                onAdd: function () {
+                    const container = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+                    const btn = L.DomUtil.create('button', 'fit-basins-btn', container);
+                    btn.type = 'button';
+                    btn.title = 'Adatta mappa all\'intera area dei bacini';
+                    btn.setAttribute('aria-label', 'Adatta mappa all\'intera area dei bacini');
+                    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>`;
+                    L.DomEvent.disableClickPropagation(container);
+                    L.DomEvent.on(btn, 'click', (e) => {
+                        L.DomEvent.preventDefault(e);
+                        fitTuttiIBacini();
+                    });
+                    return container;
+                }
+            });
+            map.addControl(new FitBasinsControl());
+
+            // Livelli ordinati: Tile (200) < IDW (320) < Bacini (360) < Confine ER (380) < Box valori mm (600)
+            map.createPane('idwPane');
+            map.getPane('idwPane').style.zIndex = 320;
+            map.getPane('idwPane').style.pointerEvents = 'none';
+
+            map.createPane('baciniPane');
+            map.getPane('baciniPane').style.zIndex = 360;
+            map.getPane('baciniPane').style.pointerEvents = 'none';
+
+            map.createPane('borderPane');
+            map.getPane('borderPane').style.zIndex = 380;
+            map.getPane('borderPane').style.pointerEvents = 'none';
+
+            cambiaSfondoMappa('carto_voyager', false);
+
+            labelsLayer = L.layerGroup().addTo(map);
+            userMarkerLayer = L.layerGroup().addTo(map);
+
+            const erFeature = await caricaConfiniER();
+            borderLayer = L.geoJSON(erFeature, {
+                pane: 'borderPane',
+                interactive: false,
+                style: { color: '#0f172a', weight: 4.2, opacity: 0.95, fillOpacity: 0 }
+            }).addTo(map);
+
+            setTimeout(() => {
+                fitTuttiIBacini();
+            }, 200);
+
+            await caricaPioggia(false);
+        }
+
+        initApp();
+    </script>
+</body>
+
+</html>

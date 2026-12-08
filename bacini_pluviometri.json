@@ -1,0 +1,2172 @@
+{
+  "2": {
+    "nome": "Finale Emilia",
+    "bacino": "PIANURA FRA SECCHIA E PANARO",
+    "sottobacino": "PIANURA FRA SECCHIA E PANARO",
+    "comune": "FINALE EMILIA",
+    "quota": 1.5
+  },
+  "7": {
+    "nome": "S. Pietro Capofiume",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "MOLINELLA",
+    "quota": 1.5
+  },
+  "10": {
+    "nome": "Vignola",
+    "bacino": "PANARO",
+    "sottobacino": "PANARO",
+    "comune": "VIGNOLA",
+    "quota": 1.5
+  },
+  "2281": {
+    "nome": "Imola Mario Neri",
+    "bacino": "SANTERNO",
+    "sottobacino": "SANTERNO",
+    "comune": "IMOLA",
+    "quota": 1.5
+  },
+  "2290": {
+    "nome": "Castelfranco Emilia",
+    "bacino": "PIANURA FRA PANARO E RENO",
+    "sottobacino": "PIANURA FRA PANARO E RENO",
+    "comune": "CASTELFRANCO EMILIA",
+    "quota": 1.5
+  },
+  "2291": {
+    "nome": "Sasso Marconi Arpa",
+    "bacino": "RENO",
+    "sottobacino": "RENO",
+    "comune": "SASSO MARCONI",
+    "quota": 1.5
+  },
+  "2292": {
+    "nome": "S. Agata sul Santerno",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "SANT'AGATA SUL SANTERNO",
+    "quota": 1.5
+  },
+  "2295": {
+    "nome": "S. Pietro in Vincoli",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "RAVENNA",
+    "quota": 1.5
+  },
+  "2297": {
+    "nome": "Vergiano",
+    "bacino": "MARECCHIA",
+    "sottobacino": "AUSA",
+    "comune": "RIMINI",
+    "quota": 1.5
+  },
+  "2301": {
+    "nome": "S. Agata Bolognese",
+    "bacino": "PIANURA FRA PANARO E RENO",
+    "sottobacino": "PIANURA FRA PANARO E RENO",
+    "comune": "SANT'AGATA BOLOGNESE",
+    "quota": 1.5
+  },
+  "2305": {
+    "nome": "Correggio",
+    "bacino": "PIANURA FRA CROSTOLO E SECCHIA",
+    "sottobacino": "PIANURA FRA CROSTOLO E SECCHIA",
+    "comune": "CORREGGIO",
+    "quota": 1.5
+  },
+  "2306": {
+    "nome": "Cavriago",
+    "bacino": "CROSTOLO",
+    "sottobacino": "CROSTOLO",
+    "comune": "CAVRIAGO",
+    "quota": 1.5
+  },
+  "2307": {
+    "nome": "Carpineta",
+    "bacino": "RUBICONE",
+    "sottobacino": "PISCIATELLO",
+    "comune": "CESENA",
+    "quota": 1.5
+  },
+  "2308": {
+    "nome": "Lavezzola",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "ARGENTA",
+    "quota": 1.5
+  },
+  "2981": {
+    "nome": "Rolo",
+    "bacino": "PIANURA FRA CROSTOLO E SECCHIA",
+    "sottobacino": "PIANURA FRA CROSTOLO E SECCHIA",
+    "comune": "ROLO",
+    "quota": 1.5
+  },
+  "2984": {
+    "nome": "Travallino",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "BARICELLA",
+    "quota": 1.5
+  },
+  "2985": {
+    "nome": "Alberino",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "MOLINELLA",
+    "quota": 1.5
+  },
+  "2986": {
+    "nome": "S. Giorgio Deserto",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "SAN GIORGIO DI PIANO",
+    "quota": 1.5
+  },
+  "2989": {
+    "nome": "Malalbergo",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "MALALBERGO",
+    "quota": 1.5
+  },
+  "2990": {
+    "nome": "Molinetto",
+    "bacino": "SILLARO",
+    "sottobacino": "SILLARO",
+    "comune": "IMOLA",
+    "quota": 1.5
+  },
+  "2991": {
+    "nome": "Budrio Olmo",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "BUDRIO",
+    "quota": 1.5
+  },
+  "2993": {
+    "nome": "Dozza",
+    "bacino": "NAVILE - SAVENA ABBANDONATO",
+    "sottobacino": "NAVILE - SAVENA ABBANDONATO",
+    "comune": "BOLOGNA",
+    "quota": 1.5
+  },
+  "2994": {
+    "nome": "Monte Ceresa",
+    "bacino": "IDICE",
+    "sottobacino": "IDICE",
+    "comune": "PIANORO",
+    "quota": 1.5
+  },
+  "2995": {
+    "nome": "Loiano Renana",
+    "bacino": "IDICE",
+    "sottobacino": "IDICE",
+    "comune": "LOIANO",
+    "quota": 1.5
+  },
+  "2997": {
+    "nome": "S. Antonio Renana",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "MEDICINA",
+    "quota": 1.5
+  },
+  "3000": {
+    "nome": "Ca' Bortolani",
+    "bacino": "RENO",
+    "sottobacino": "RENO",
+    "comune": "VALSAMOGGIA",
+    "quota": 1.5
+  },
+  "3001": {
+    "nome": "Pracchia",
+    "bacino": "RENO",
+    "sottobacino": "RENO",
+    "comune": "",
+    "quota": 1.5
+  },
+  "3004": {
+    "nome": "Invaso",
+    "bacino": "RENO",
+    "sottobacino": "SETTA",
+    "comune": "SAN BENEDETTO VAL DI SAMBRO",
+    "quota": 1.5
+  },
+  "3007": {
+    "nome": "Casalecchio canonica",
+    "bacino": "RENO",
+    "sottobacino": "RENO",
+    "comune": "CASALECCHIO DI RENO",
+    "quota": 1.5
+  },
+  "3008": {
+    "nome": "Varignana lago rio rosso",
+    "bacino": "QUADERNA",
+    "sottobacino": "GAIANA",
+    "comune": "CASTEL SAN PIETRO TERME",
+    "quota": 1.5
+  },
+  "3011": {
+    "nome": "Sestola",
+    "bacino": "PANARO",
+    "sottobacino": "SCOLTENNA",
+    "comune": "SESTOLA",
+    "quota": 1.5
+  },
+  "3012": {
+    "nome": "Pievepelago",
+    "bacino": "PANARO",
+    "sottobacino": "SCOLTENNA",
+    "comune": "PIEVEPELAGO",
+    "quota": 1.5
+  },
+  "3013": {
+    "nome": "Pavullo",
+    "bacino": "SECCHIA",
+    "sottobacino": "ROSSENNA",
+    "comune": "PAVULLO NEL FRIGNANO",
+    "quota": 1.5
+  },
+  "3014": {
+    "nome": "Ferriere Pluvio",
+    "bacino": "NURE",
+    "sottobacino": "NURE",
+    "comune": "FERRIERE",
+    "quota": 1.5
+  },
+  "3015": {
+    "nome": "Bardi",
+    "bacino": "TARO",
+    "sottobacino": "CENO",
+    "comune": "BARDI",
+    "quota": 1.5
+  },
+  "3016": {
+    "nome": "Bedonia",
+    "bacino": "TARO",
+    "sottobacino": "TARO",
+    "comune": "BEDONIA",
+    "quota": 1.5
+  },
+  "3017": {
+    "nome": "Castelnovo ne' Monti",
+    "bacino": "ENZA",
+    "sottobacino": "TASSOBBIO",
+    "comune": "CASTELNOVO NE' MONTI",
+    "quota": 1.5
+  },
+  "3019": {
+    "nome": "Succiso",
+    "bacino": "ENZA",
+    "sottobacino": "ENZA",
+    "comune": "VENTASSO",
+    "quota": 1.5
+  },
+  "3020": {
+    "nome": "Isola Palanzano",
+    "bacino": "ENZA",
+    "sottobacino": "CEDRA",
+    "comune": "PALANZANO",
+    "quota": 1.5
+  },
+  "3021": {
+    "nome": "Lagdei",
+    "bacino": "PARMA",
+    "sottobacino": "PARMA",
+    "comune": "CORNIGLIO",
+    "quota": 1.5
+  },
+  "3022": {
+    "nome": "Marra",
+    "bacino": "PARMA",
+    "sottobacino": "PARMA",
+    "comune": "CORNIGLIO",
+    "quota": 1.5
+  },
+  "3024": {
+    "nome": "Langhirano",
+    "bacino": "PARMA",
+    "sottobacino": "PARMA",
+    "comune": "LANGHIRANO",
+    "quota": 1.5
+  },
+  "3025": {
+    "nome": "Calestano",
+    "bacino": "PARMA",
+    "sottobacino": "BAGANZA",
+    "comune": "CALESTANO",
+    "quota": 1.5
+  },
+  "3028": {
+    "nome": "Boretto",
+    "bacino": "PO",
+    "sottobacino": "PO",
+    "comune": "BORETTO",
+    "quota": 1.5
+  },
+  "3029": {
+    "nome": "Monte Grosso",
+    "bacino": "MONTONE",
+    "sottobacino": "MONTONE",
+    "comune": "ROCCA SAN CASCIANO",
+    "quota": 1.5
+  },
+  "3030": {
+    "nome": "Rontana",
+    "bacino": "SENIO",
+    "sottobacino": "SINTRIA",
+    "comune": "BRISIGHELLA",
+    "quota": 1.5
+  },
+  "3031": {
+    "nome": "Corsicchie",
+    "bacino": "SAVIO",
+    "sottobacino": "SAVIO",
+    "comune": "BAGNO DI ROMAGNA",
+    "quota": 1.5
+  },
+  "3032": {
+    "nome": "Pratacci",
+    "bacino": "MONTONE",
+    "sottobacino": "MONTONE",
+    "comune": "PORTICO E SAN BENEDETTO",
+    "quota": 1.5
+  },
+  "3033": {
+    "nome": "Civitella",
+    "bacino": "RONCO",
+    "sottobacino": "RONCO",
+    "comune": "CIVITELLA DI ROMAGNA",
+    "quota": 1.5
+  },
+  "3035": {
+    "nome": "Ponte Braldo",
+    "bacino": "MONTONE",
+    "sottobacino": "MONTONE",
+    "comune": "FORLI'",
+    "quota": 1.5
+  },
+  "3036": {
+    "nome": "S. Maria Nova",
+    "bacino": "BEVANO",
+    "sottobacino": "BEVANO",
+    "comune": "BERTINORO",
+    "quota": 1.5
+  },
+  "3037": {
+    "nome": "Marradi",
+    "bacino": "LAMONE",
+    "sottobacino": "LAMONE",
+    "comune": "",
+    "quota": 1.5
+  },
+  "3040": {
+    "nome": "Monte Romano",
+    "bacino": "LAMONE",
+    "sottobacino": "LAMONE",
+    "comune": "BRISIGHELLA",
+    "quota": 1.5
+  },
+  "3042": {
+    "nome": "Voltre",
+    "bacino": "RONCO",
+    "sottobacino": "VOLTRE",
+    "comune": "CIVITELLA DI ROMAGNA",
+    "quota": 1.5
+  },
+  "3043": {
+    "nome": "Lastra",
+    "bacino": "RONCO",
+    "sottobacino": "RONCO",
+    "comune": "BAGNO DI ROMAGNA",
+    "quota": 1.5
+  },
+  "3044": {
+    "nome": "Trebbio",
+    "bacino": "LAMONE",
+    "sottobacino": "MARZENO",
+    "comune": "MODIGLIANA",
+    "quota": 1.5
+  },
+  "3045": {
+    "nome": "Monte Iottone",
+    "bacino": "SAVIO",
+    "sottobacino": "SAVIO",
+    "comune": "MERCATO SARACENO",
+    "quota": 1.5
+  },
+  "3047": {
+    "nome": "Maiano",
+    "bacino": "SAVIO",
+    "sottobacino": "SAVIO",
+    "comune": "SANT'AGATA FELTRIA",
+    "quota": 1.5
+  },
+  "3048": {
+    "nome": "Roversano",
+    "bacino": "SAVIO",
+    "sottobacino": "SAVIO",
+    "comune": "CESENA",
+    "quota": 1.5
+  },
+  "3049": {
+    "nome": "Bibbiana",
+    "bacino": "SENIO",
+    "sottobacino": "SENIO",
+    "comune": "",
+    "quota": 1.5
+  },
+  "3050": {
+    "nome": "Corniolo",
+    "bacino": "RONCO",
+    "sottobacino": "RONCO",
+    "comune": "SANTA SOFIA",
+    "quota": 1.5
+  },
+  "3051": {
+    "nome": "Ponte Vico",
+    "bacino": "MONTONE",
+    "sottobacino": "MONTONE",
+    "comune": "RUSSI",
+    "quota": 1.5
+  },
+  "3052": {
+    "nome": "Coccolia",
+    "bacino": "RONCO",
+    "sottobacino": "RONCO",
+    "comune": "RAVENNA",
+    "quota": 1.5
+  },
+  "3053": {
+    "nome": "Matellica",
+    "bacino": "SAVIO",
+    "sottobacino": "SAVIO",
+    "comune": "RAVENNA",
+    "quota": 1.5
+  },
+  "3054": {
+    "nome": "Casaglia",
+    "bacino": "LAMONE",
+    "sottobacino": "LAMONE",
+    "comune": "",
+    "quota": 1.5
+  },
+  "3055": {
+    "nome": "Castrocaro",
+    "bacino": "MONTONE",
+    "sottobacino": "MONTONE",
+    "comune": "CASTROCARO TERME E TERRA DEL SOLE",
+    "quota": 1.5
+  },
+  "3056": {
+    "nome": "Montriolo",
+    "bacino": "RONCO",
+    "sottobacino": "RONCO",
+    "comune": "SANTA SOFIA",
+    "quota": 1.5
+  },
+  "3057": {
+    "nome": "Tebano",
+    "bacino": "SENIO",
+    "sottobacino": "SENIO",
+    "comune": "CASTEL BOLOGNESE",
+    "quota": 1.5
+  },
+  "3058": {
+    "nome": "Caminate",
+    "bacino": "RONCO",
+    "sottobacino": "RONCO",
+    "comune": "MELDOLA",
+    "quota": 1.5
+  },
+  "3060": {
+    "nome": "Madonna dei Fornelli",
+    "bacino": "RENO",
+    "sottobacino": "SETTA",
+    "comune": "SAN BENEDETTO VAL DI SAMBRO",
+    "quota": 1.5
+  },
+  "3062": {
+    "nome": "Monteacuto delle Alpi",
+    "bacino": "RENO",
+    "sottobacino": "SILLA",
+    "comune": "LIZZANO IN BELVEDERE",
+    "quota": 1.5
+  },
+  "3077": {
+    "nome": "Diga del Brugneto",
+    "bacino": "TREBBIA",
+    "sottobacino": "TREBBIA",
+    "comune": "",
+    "quota": 1.5
+  },
+  "3078": {
+    "nome": "Lago Paduli",
+    "bacino": "ENZA",
+    "sottobacino": "ENZA",
+    "comune": "",
+    "quota": 1.5
+  },
+  "3080": {
+    "nome": "Torriglia",
+    "bacino": "SCRIVIA",
+    "sottobacino": "SCRIVIA",
+    "comune": "",
+    "quota": 1.5
+  },
+  "3096": {
+    "nome": "Bazzano",
+    "bacino": "SAMOGGIA",
+    "sottobacino": "SAMOGGIA",
+    "comune": "VALSAMOGGIA",
+    "quota": 1.5
+  },
+  "3097": {
+    "nome": "Pianoro",
+    "bacino": "IDICE",
+    "sottobacino": "SAVENA",
+    "comune": "PIANORO",
+    "quota": 1.5
+  },
+  "3099": {
+    "nome": "Opera Po",
+    "bacino": "PO",
+    "sottobacino": "PO",
+    "comune": "BONDENO",
+    "quota": 1.5
+  },
+  "3104": {
+    "nome": "Vergato",
+    "bacino": "RENO",
+    "sottobacino": "RENO",
+    "comune": "VERGATO",
+    "quota": 1.5
+  },
+  "3106": {
+    "nome": "Casalecchio canale",
+    "bacino": "RENO",
+    "sottobacino": "CANALE DI RENO",
+    "comune": "CASALECCHIO DI RENO",
+    "quota": 1.5
+  },
+  "3118": {
+    "nome": "Secondo Salto",
+    "bacino": "RENO",
+    "sottobacino": "CAVO NAPOLEONICO",
+    "comune": "TERRE DEL RENO",
+    "quota": 1.5
+  },
+  "3124": {
+    "nome": "Lavino di Sopra",
+    "bacino": "SAMOGGIA",
+    "sottobacino": "LAVINO",
+    "comune": "ZOLA PREDOSA",
+    "quota": 1.5
+  },
+  "3137": {
+    "nome": "Alfonsine",
+    "bacino": "SENIO",
+    "sottobacino": "SENIO",
+    "comune": "ALFONSINE",
+    "quota": 1.5
+  },
+  "3142": {
+    "nome": "Porretta Terme",
+    "bacino": "RENO",
+    "sottobacino": "RENO",
+    "comune": "ALTO RENO TERME",
+    "quota": 1.5
+  },
+  "3143": {
+    "nome": "Imola",
+    "bacino": "SANTERNO",
+    "sottobacino": "SANTERNO",
+    "comune": "IMOLA",
+    "quota": 1.5
+  },
+  "3148": {
+    "nome": "Saletto",
+    "bacino": "NAVILE - SAVENA ABBANDONATO",
+    "sottobacino": "NAVILE - SAVENA ABBANDONATO",
+    "comune": "BENTIVOGLIO",
+    "quota": 1.5
+  },
+  "3155": {
+    "nome": "Massarolo",
+    "bacino": "QUADERNA",
+    "sottobacino": "GAIANA",
+    "comune": "MEDICINA",
+    "quota": 1.5
+  },
+  "3156": {
+    "nome": "Correcchio Sillaro",
+    "bacino": "SILLARO",
+    "sottobacino": "CORRECCHIO",
+    "comune": "IMOLA",
+    "quota": 1.5
+  },
+  "3172": {
+    "nome": "Ostia Parmense",
+    "bacino": "TARO",
+    "sottobacino": "TARO",
+    "comune": "BORGO VAL DI TARO",
+    "quota": 1.5
+  },
+  "3173": {
+    "nome": "Farini",
+    "bacino": "NURE",
+    "sottobacino": "NURE",
+    "comune": "FARINI",
+    "quota": 1.5
+  },
+  "3189": {
+    "nome": "Faenza",
+    "bacino": "LAMONE",
+    "sottobacino": "LAMONE",
+    "comune": "FAENZA",
+    "quota": 1.5
+  },
+  "3794": {
+    "nome": "Ponte dell'Olio",
+    "bacino": "NURE",
+    "sottobacino": "NURE",
+    "comune": "VIGOLZONE",
+    "quota": 1.5
+  },
+  "5301": {
+    "nome": "Bobbio",
+    "bacino": "TREBBIA",
+    "sottobacino": "TREBBIA",
+    "comune": "BOBBIO",
+    "quota": 1.5
+  },
+  "5303": {
+    "nome": "Centonara",
+    "bacino": "QUADERNA",
+    "sottobacino": "QUADERNA",
+    "comune": "OZZANO DELL'EMILIA",
+    "quota": 1.5
+  },
+  "5314": {
+    "nome": "Sostegno Reno",
+    "bacino": "RENO",
+    "sottobacino": "RENO",
+    "comune": "SALA BOLOGNESE",
+    "quota": 1.5
+  },
+  "5316": {
+    "nome": "Anzola",
+    "bacino": "SAMOGGIA",
+    "sottobacino": "GHIRONDA",
+    "comune": "ANZOLA DELL'EMILIA",
+    "quota": 1.5
+  },
+  "5317": {
+    "nome": "S. Stefano d'Aveto",
+    "bacino": "TREBBIA",
+    "sottobacino": "AVETO",
+    "comune": "",
+    "quota": 1.5
+  },
+  "5340": {
+    "nome": "Ponte Bacchello",
+    "bacino": "SECCHIA",
+    "sottobacino": "SECCHIA",
+    "comune": "BOMPORTO",
+    "quota": 1.5
+  },
+  "5343": {
+    "nome": "Monteombraro",
+    "bacino": "SAMOGGIA",
+    "sottobacino": "SAMOGGIA",
+    "comune": "ZOCCA",
+    "quota": 1.5
+  },
+  "5345": {
+    "nome": "Cottede",
+    "bacino": "RENO",
+    "sottobacino": "SETTA",
+    "comune": "CASTIGLIONE DEI PEPOLI",
+    "quota": 1.5
+  },
+  "5346": {
+    "nome": "Firenzuola",
+    "bacino": "SANTERNO",
+    "sottobacino": "SANTERNO",
+    "comune": "",
+    "quota": 1.5
+  },
+  "5347": {
+    "nome": "Piancaldoli",
+    "bacino": "SILLARO",
+    "sottobacino": "SILLARO",
+    "comune": "",
+    "quota": 1.5
+  },
+  "5348": {
+    "nome": "Palazzuolo sul Senio",
+    "bacino": "SENIO",
+    "sottobacino": "SENIO",
+    "comune": "",
+    "quota": 1.5
+  },
+  "5356": {
+    "nome": "Casoni di Romagna",
+    "bacino": "IDICE",
+    "sottobacino": "IDICE",
+    "comune": "MONTERENZIO",
+    "quota": 1.5
+  },
+  "5359": {
+    "nome": "Ponte Verucchio",
+    "bacino": "MARECCHIA",
+    "sottobacino": "MARECCHIA",
+    "comune": "VERUCCHIO",
+    "quota": 1.5
+  },
+  "5360": {
+    "nome": "Casteldelci",
+    "bacino": "MARECCHIA",
+    "sottobacino": "MARECCHIA",
+    "comune": "CASTELDELCI",
+    "quota": 1.5
+  },
+  "5384": {
+    "nome": "S. Martino in Casola",
+    "bacino": "SAMOGGIA",
+    "sottobacino": "SAMOGGIA",
+    "comune": "MONTE SAN PIETRO",
+    "quota": 1.5
+  },
+  "5385": {
+    "nome": "Sassostorno",
+    "bacino": "PANARO",
+    "sottobacino": "SCOLTENNA",
+    "comune": "LAMA MOCOGNO",
+    "quota": 1.5
+  },
+  "5391": {
+    "nome": "Nociveglia",
+    "bacino": "TARO",
+    "sottobacino": "CENO",
+    "comune": "BEDONIA",
+    "quota": 1.5
+  },
+  "5392": {
+    "nome": "Doccia di Fiumalbo",
+    "bacino": "PANARO",
+    "sottobacino": "SCOLTENNA",
+    "comune": "FIUMALBO",
+    "quota": 1.5
+  },
+  "5393": {
+    "nome": "Pontelagoscuro",
+    "bacino": "PO",
+    "sottobacino": "PO",
+    "comune": "FERRARA",
+    "quota": 1.5
+  },
+  "5398": {
+    "nome": "Lago Ballano",
+    "bacino": "ENZA",
+    "sottobacino": "CEDRA",
+    "comune": "MONCHIO DELLE CORTI",
+    "quota": 1.5
+  },
+  "5400": {
+    "nome": "Ligonchio",
+    "bacino": "SECCHIA",
+    "sottobacino": "SECCHIA",
+    "comune": "VENTASSO",
+    "quota": 1.5
+  },
+  "5401": {
+    "nome": "Neviano Arduini",
+    "bacino": "ENZA",
+    "sottobacino": "TERMINA",
+    "comune": "NEVIANO DEGLI ARDUINI",
+    "quota": 1.5
+  },
+  "5402": {
+    "nome": "Montegroppo",
+    "bacino": "TARO",
+    "sottobacino": "TARO",
+    "comune": "ALBARETO",
+    "quota": 1.5
+  },
+  "5404": {
+    "nome": "Pianello Val Tidone",
+    "bacino": "TIDONE",
+    "sottobacino": "TIDONE",
+    "comune": "PIANELLO VAL TIDONE",
+    "quota": 1.5
+  },
+  "5405": {
+    "nome": "Bosco di Corniglio",
+    "bacino": "PARMA",
+    "sottobacino": "PARMA",
+    "comune": "CORNIGLIO",
+    "quota": 1.5
+  },
+  "5406": {
+    "nome": "Salsomaggiore",
+    "bacino": "TARO",
+    "sottobacino": "GHIARA",
+    "comune": "SALSOMAGGIORE TERME",
+    "quota": 1.5
+  },
+  "5407": {
+    "nome": "Casoni di Santa Maria di Taro",
+    "bacino": "TARO",
+    "sottobacino": "TARO",
+    "comune": "TORNOLO",
+    "quota": 1.5
+  },
+  "5408": {
+    "nome": "La Stella",
+    "bacino": "CROSTOLO",
+    "sottobacino": "CROSTOLO",
+    "comune": "CASINA",
+    "quota": 1.5
+  },
+  "5409": {
+    "nome": "Febbio",
+    "bacino": "SECCHIA",
+    "sottobacino": "SECCHIELLO",
+    "comune": "VILLA MINOZZO",
+    "quota": 1.5
+  },
+  "5410": {
+    "nome": "Farneta",
+    "bacino": "SECCHIA",
+    "sottobacino": "DOLO",
+    "comune": "MONTEFIORINO",
+    "quota": 1.5
+  },
+  "5412": {
+    "nome": "Collagna",
+    "bacino": "SECCHIA",
+    "sottobacino": "SECCHIA",
+    "comune": "VENTASSO",
+    "quota": 1.5
+  },
+  "5413": {
+    "nome": "Montese",
+    "bacino": "PANARO",
+    "sottobacino": "PANARO",
+    "comune": "MONTESE",
+    "quota": 1.5
+  },
+  "5414": {
+    "nome": "Ponte Samone",
+    "bacino": "PANARO",
+    "sottobacino": "PANARO",
+    "comune": "PAVULLO NEL FRIGNANO",
+    "quota": 1.5
+  },
+  "5416": {
+    "nome": "Trebbia Valsigiara",
+    "bacino": "TREBBIA",
+    "sottobacino": "TREBBIA",
+    "comune": "OTTONE",
+    "quota": 1.5
+  },
+  "5422": {
+    "nome": "Ponte Cavola",
+    "bacino": "SECCHIA",
+    "sottobacino": "SECCHIA",
+    "comune": "CARPINETI",
+    "quota": 1.5
+  },
+  "5423": {
+    "nome": "Berceto",
+    "bacino": "PARMA",
+    "sottobacino": "BAGANZA",
+    "comune": "BERCETO",
+    "quota": 1.5
+  },
+  "5424": {
+    "nome": "Villa Minozzo",
+    "bacino": "SECCHIA",
+    "sottobacino": "SECCHIELLO",
+    "comune": "VILLA MINOZZO",
+    "quota": 1.5
+  },
+  "5429": {
+    "nome": "Badia Tedalda",
+    "bacino": "MARECCHIA",
+    "sottobacino": "MARECCHIA",
+    "comune": "",
+    "quota": 1.5
+  },
+  "5439": {
+    "nome": "Borgo Tossignano",
+    "bacino": "SANTERNO",
+    "sottobacino": "SANTERNO",
+    "comune": "BORGO TOSSIGNANO",
+    "quota": 1.5
+  },
+  "5440": {
+    "nome": "Le Taverne",
+    "bacino": "SANTERNO",
+    "sottobacino": "SANTERNO",
+    "comune": "FONTANELICE",
+    "quota": 1.5
+  },
+  "5442": {
+    "nome": "Serramazzoni",
+    "bacino": "PANARO",
+    "sottobacino": "TIEPIDO",
+    "comune": "SERRAMAZZONI",
+    "quota": 1.5
+  },
+  "5445": {
+    "nome": "Due Tigli",
+    "bacino": "RUBICONE",
+    "sottobacino": "PISCIATELLO",
+    "comune": "CESENATICO",
+    "quota": 1.5
+  },
+  "5446": {
+    "nome": "Mesola",
+    "bacino": "PIANURA FRA SAVIO E RUBICONE",
+    "sottobacino": "PIANURA FRA SAVIO E RUBICONE",
+    "comune": "CESENATICO",
+    "quota": 1.5
+  },
+  "5450": {
+    "nome": "Riola di Labante",
+    "bacino": "RENO",
+    "sottobacino": "RENO",
+    "comune": "CASTEL D'AIANO",
+    "quota": 1.5
+  },
+  "5451": {
+    "nome": "S. Clemente",
+    "bacino": "SILLARO",
+    "sottobacino": "SILLARO",
+    "comune": "CASTEL SAN PIETRO TERME",
+    "quota": 1.5
+  },
+  "5452": {
+    "nome": "Barco",
+    "bacino": "SANTERNO",
+    "sottobacino": "SANTERNO",
+    "comune": "",
+    "quota": 1.5
+  },
+  "5454": {
+    "nome": "Monte Faggiola",
+    "bacino": "SENIO",
+    "sottobacino": "SENIO",
+    "comune": "",
+    "quota": 1.5
+  },
+  "5455": {
+    "nome": "Monte Albano",
+    "bacino": "SENIO",
+    "sottobacino": "SENIO",
+    "comune": "CASOLA VALSENIO",
+    "quota": 1.5
+  },
+  "5458": {
+    "nome": "Monghidoro",
+    "bacino": "IDICE",
+    "sottobacino": "SAVENA",
+    "comune": "MONGHIDORO",
+    "quota": 1.5
+  },
+  "5459": {
+    "nome": "Treppio",
+    "bacino": "RENO",
+    "sottobacino": "RENO",
+    "comune": "",
+    "quota": 1.5
+  },
+  "5463": {
+    "nome": "S. Valentino",
+    "bacino": "SECCHIA",
+    "sottobacino": "TRESINARO",
+    "comune": "CASTELLARANO",
+    "quota": 1.5
+  },
+  "5464": {
+    "nome": "Ramiseto",
+    "bacino": "ENZA",
+    "sottobacino": "LONZA",
+    "comune": "VENTASSO",
+    "quota": 1.5
+  },
+  "5465": {
+    "nome": "Predolo",
+    "bacino": "ENZA",
+    "sottobacino": "TASSOBBIO",
+    "comune": "CASTELNOVO NE' MONTI",
+    "quota": 1.5
+  },
+  "5466": {
+    "nome": "Musiara Superiore",
+    "bacino": "PARMA",
+    "sottobacino": "PARMA",
+    "comune": "TIZZANO VAL PARMA",
+    "quota": 1.5
+  },
+  "5467": {
+    "nome": "Campora di Sasso",
+    "bacino": "PARMA",
+    "sottobacino": "PARMA",
+    "comune": "NEVIANO DEGLI ARDUINI",
+    "quota": 1.5
+  },
+  "5468": {
+    "nome": "Grammatica",
+    "bacino": "PARMA",
+    "sottobacino": "PARMA",
+    "comune": "CORNIGLIO",
+    "quota": 1.5
+  },
+  "5469": {
+    "nome": "Casaselvatica",
+    "bacino": "PARMA",
+    "sottobacino": "BAGANZA",
+    "comune": "BERCETO",
+    "quota": 1.5
+  },
+  "5470": {
+    "nome": "Bettola",
+    "bacino": "NURE",
+    "sottobacino": "NURE",
+    "comune": "BETTOLA",
+    "quota": 1.5
+  },
+  "5471": {
+    "nome": "Selva Ferriere",
+    "bacino": "NURE",
+    "sottobacino": "NURE",
+    "comune": "FERRIERE",
+    "quota": 1.5
+  },
+  "5472": {
+    "nome": "Cassimoreno",
+    "bacino": "NURE",
+    "sottobacino": "NURE",
+    "comune": "FERRIERE",
+    "quota": 1.5
+  },
+  "5475": {
+    "nome": "Selvanizza",
+    "bacino": "ENZA",
+    "sottobacino": "CEDRA",
+    "comune": "PALANZANO",
+    "quota": 1.5
+  },
+  "5482": {
+    "nome": "S. Michele",
+    "bacino": "CHIAVENNA",
+    "sottobacino": "CHERO",
+    "comune": "MORFASSO",
+    "quota": 1.5
+  },
+  "5483": {
+    "nome": "Tarsogno",
+    "bacino": "TARO",
+    "sottobacino": "TARO",
+    "comune": "TORNOLO",
+    "quota": 1.5
+  },
+  "5484": {
+    "nome": "Varano Marchesi",
+    "bacino": "TARO",
+    "sottobacino": "RECCHIO",
+    "comune": "MEDESANO",
+    "quota": 1.5
+  },
+  "5487": {
+    "nome": "Salsominore",
+    "bacino": "TREBBIA",
+    "sottobacino": "AVETO",
+    "comune": "FERRIERE",
+    "quota": 1.5
+  },
+  "5499": {
+    "nome": "Piandelagotti",
+    "bacino": "SECCHIA",
+    "sottobacino": "DRAGONE",
+    "comune": "FRASSINORO",
+    "quota": 1.5
+  },
+  "5501": {
+    "nome": "Lago Pratignano",
+    "bacino": "PANARO",
+    "sottobacino": "LEO",
+    "comune": "FANANO",
+    "quota": 1.5
+  },
+  "5509": {
+    "nome": "Civago",
+    "bacino": "SECCHIA",
+    "sottobacino": "DOLO",
+    "comune": "VILLA MINOZZO",
+    "quota": 1.5
+  },
+  "5510": {
+    "nome": "Ospitaletto",
+    "bacino": "SECCHIA",
+    "sottobacino": "SECCHIA",
+    "comune": "VENTASSO",
+    "quota": 1.5
+  },
+  "5512": {
+    "nome": "Canossa",
+    "bacino": "CROSTOLO",
+    "sottobacino": "CROSTOLO",
+    "comune": "CANOSSA",
+    "quota": 1.5
+  },
+  "5513": {
+    "nome": "Quattro Castella",
+    "bacino": "CROSTOLO",
+    "sottobacino": "CROSTOLO",
+    "comune": "QUATTRO CASTELLA",
+    "quota": 1.5
+  },
+  "5519": {
+    "nome": "Vetto",
+    "bacino": "ENZA",
+    "sottobacino": "ENZA",
+    "comune": "VETTO",
+    "quota": 1.5
+  },
+  "5520": {
+    "nome": "Bobbiano",
+    "bacino": "TIDONE",
+    "sottobacino": "LURETTA",
+    "comune": "TRAVO",
+    "quota": 1.5
+  },
+  "5524": {
+    "nome": "S. Ruffillo Savena",
+    "bacino": "IDICE",
+    "sottobacino": "SAVENA",
+    "comune": "BOLOGNA",
+    "quota": 1.5
+  },
+  "5528": {
+    "nome": "Riglio",
+    "bacino": "CHIAVENNA",
+    "sottobacino": "RIGLIO",
+    "comune": "BETTOLA",
+    "quota": 1.5
+  },
+  "5529": {
+    "nome": "Romagnese",
+    "bacino": "TIDONE",
+    "sottobacino": "TIDONE",
+    "comune": "",
+    "quota": 1.5
+  },
+  "5531": {
+    "nome": "Case Bonini",
+    "bacino": "ARDA",
+    "sottobacino": "ARDA",
+    "comune": "VERNASCA",
+    "quota": 1.5
+  },
+  "5535": {
+    "nome": "Noveglia",
+    "bacino": "TARO",
+    "sottobacino": "CENO",
+    "comune": "BARDI",
+    "quota": 1.5
+  },
+  "5536": {
+    "nome": "Pellegrino",
+    "bacino": "TARO",
+    "sottobacino": "STIRONE",
+    "comune": "PELLEGRINO PARMENSE",
+    "quota": 1.5
+  },
+  "5537": {
+    "nome": "Pessola",
+    "bacino": "TARO",
+    "sottobacino": "CENO",
+    "comune": "VARSI",
+    "quota": 1.5
+  },
+  "5538": {
+    "nome": "Pione",
+    "bacino": "TARO",
+    "sottobacino": "CENO",
+    "comune": "BARDI",
+    "quota": 1.5
+  },
+  "5540": {
+    "nome": "Roncovetro",
+    "bacino": "ENZA",
+    "sottobacino": "TASSOBBIO",
+    "comune": "CANOSSA",
+    "quota": 1.5
+  },
+  "5541": {
+    "nome": "Polinago",
+    "bacino": "SECCHIA",
+    "sottobacino": "ROSSENNA",
+    "comune": "POLINAGO",
+    "quota": 1.5
+  },
+  "5544": {
+    "nome": "Teruzzi",
+    "bacino": "ARDA",
+    "sottobacino": "ARDA",
+    "comune": "MORFASSO",
+    "quota": 1.5
+  },
+  "5545": {
+    "nome": "Perino",
+    "bacino": "TREBBIA",
+    "sottobacino": "TREBBIA",
+    "comune": "COLI",
+    "quota": 1.5
+  },
+  "5547": {
+    "nome": "Valverde",
+    "bacino": "TIDONE",
+    "sottobacino": "TIDONE",
+    "comune": "",
+    "quota": 1.5
+  },
+  "5548": {
+    "nome": "Casalporino",
+    "bacino": "TARO",
+    "sottobacino": "CENO",
+    "comune": "BEDONIA",
+    "quota": 1.5
+  },
+  "5549": {
+    "nome": "Mormorola",
+    "bacino": "TARO",
+    "sottobacino": "TARO",
+    "comune": "VALMOZZOLA",
+    "quota": 1.5
+  },
+  "5553": {
+    "nome": "Albareto Parma",
+    "bacino": "TARO",
+    "sottobacino": "TARO",
+    "comune": "ALBARETO",
+    "quota": 1.5
+  },
+  "5554": {
+    "nome": "Farfanaro",
+    "bacino": "TARO",
+    "sottobacino": "CENO",
+    "comune": "COMPIANO",
+    "quota": 1.5
+  },
+  "5555": {
+    "nome": "Varsi",
+    "bacino": "TARO",
+    "sottobacino": "CENO",
+    "comune": "VARSI",
+    "quota": 1.5
+  },
+  "5556": {
+    "nome": "Valdena",
+    "bacino": "TARO",
+    "sottobacino": "TARO",
+    "comune": "BORGO VAL DI TARO",
+    "quota": 1.5
+  },
+  "5558": {
+    "nome": "Frassineto",
+    "bacino": "TARO",
+    "sottobacino": "CENO",
+    "comune": "BARDI",
+    "quota": 1.5
+  },
+  "5559": {
+    "nome": "Guiglia",
+    "bacino": "PANARO",
+    "sottobacino": "PANARO",
+    "comune": "GUIGLIA",
+    "quota": 1.5
+  },
+  "5560": {
+    "nome": "Baiso",
+    "bacino": "SECCHIA",
+    "sottobacino": "SECCHIA",
+    "comune": "BAISO",
+    "quota": 1.5
+  },
+  "5561": {
+    "nome": "Cabanne",
+    "bacino": "TREBBIA",
+    "sottobacino": "AVETO",
+    "comune": "",
+    "quota": 1.5
+  },
+  "5562": {
+    "nome": "Monte San Pietro",
+    "bacino": "SAMOGGIA",
+    "sottobacino": "LAVINO",
+    "comune": "MONTE SAN PIETRO",
+    "quota": 1.5
+  },
+  "5563": {
+    "nome": "Casola Valsenio",
+    "bacino": "SENIO",
+    "sottobacino": "SENIO",
+    "comune": "CASOLA VALSENIO",
+    "quota": 1.5
+  },
+  "5565": {
+    "nome": "Alpe Gorreto",
+    "bacino": "TREBBIA",
+    "sottobacino": "TREBBIA",
+    "comune": "",
+    "quota": 1.5
+  },
+  "5566": {
+    "nome": "Barbagelata",
+    "bacino": "TREBBIA",
+    "sottobacino": "AVETO",
+    "comune": "",
+    "quota": 1.5
+  },
+  "5567": {
+    "nome": "Gropparello",
+    "bacino": "CHIAVENNA",
+    "sottobacino": "RIGLIO",
+    "comune": "GROPPARELLO",
+    "quota": 1.5
+  },
+  "5568": {
+    "nome": "Rovegno",
+    "bacino": "TREBBIA",
+    "sottobacino": "TREBBIA",
+    "comune": "",
+    "quota": 1.5
+  },
+  "5569": {
+    "nome": "Passo delle Radici",
+    "bacino": "SECCHIA",
+    "sottobacino": "DRAGONE",
+    "comune": "",
+    "quota": 1.5
+  },
+  "5570": {
+    "nome": "Ca' de Caroli",
+    "bacino": "SECCHIA",
+    "sottobacino": "TRESINARO",
+    "comune": "SCANDIANO",
+    "quota": 1.5
+  },
+  "6030": {
+    "nome": "Piacenza urbana",
+    "bacino": "PIANURA FRA TREBBIA E NURE",
+    "sottobacino": "PIANURA FRA TREBBIA E NURE",
+    "comune": "PIACENZA",
+    "quota": 1.5
+  },
+  "6031": {
+    "nome": "Parma urbana",
+    "bacino": "PIANURA FRA PARMA ED ENZA",
+    "sottobacino": "PIANURA FRA PARMA ED ENZA",
+    "comune": "PARMA",
+    "quota": 1.5
+  },
+  "6032": {
+    "nome": "Reggio nell'Emilia urbana",
+    "bacino": "PIANURA FRA CROSTOLO E SECCHIA",
+    "sottobacino": "PIANURA FRA CROSTOLO E SECCHIA",
+    "comune": "REGGIO NELL'EMILIA",
+    "quota": 1.5
+  },
+  "6035": {
+    "nome": "Ferrara urbana",
+    "bacino": "PIANURA FRA PO E RENO",
+    "sottobacino": "PIANURA FRA PO E RENO",
+    "comune": "FERRARA",
+    "quota": 1.5
+  },
+  "6039": {
+    "nome": "Rimini urbana",
+    "bacino": "PIANURA FRA MARECCHIA E MARANO",
+    "sottobacino": "PIANURA FRA MARECCHIA E MARANO",
+    "comune": "RIMINI",
+    "quota": 1.5
+  },
+  "6227": {
+    "nome": "Mezzolara",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "BUDRIO",
+    "quota": 1.5
+  },
+  "6228": {
+    "nome": "S. Antonio Arpa",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "MEDICINA",
+    "quota": 1.5
+  },
+  "6232": {
+    "nome": "Castel San Pietro Arpa",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "CASTEL SAN PIETRO TERME",
+    "quota": 1.5
+  },
+  "6233": {
+    "nome": "Formigine",
+    "bacino": "PANARO",
+    "sottobacino": "TIEPIDO",
+    "comune": "FORMIGINE",
+    "quota": 1.5
+  },
+  "6237": {
+    "nome": "Zibello",
+    "bacino": "PIANURA FRA ONGINA E TARO",
+    "sottobacino": "PIANURA FRA ONGINA E TARO",
+    "comune": "POLESINE ZIBELLO",
+    "quota": 1.5
+  },
+  "6239": {
+    "nome": "Carpineti",
+    "bacino": "SECCHIA",
+    "sottobacino": "TRESINARO",
+    "comune": "CARPINETI",
+    "quota": 1.5
+  },
+  "6240": {
+    "nome": "Montefiorino",
+    "bacino": "SECCHIA",
+    "sottobacino": "DRAGONE",
+    "comune": "MONTEFIORINO",
+    "quota": 1.5
+  },
+  "6242": {
+    "nome": "Pieve di Cusignano",
+    "bacino": "TARO",
+    "sottobacino": "ROVACCHIA",
+    "comune": "FIDENZA",
+    "quota": 1.5
+  },
+  "6245": {
+    "nome": "Mirandola",
+    "bacino": "PIANURA FRA SECCHIA E PANARO",
+    "sottobacino": "PIANURA FRA SECCHIA E PANARO",
+    "comune": "SAN POSSIDONIO",
+    "quota": 1.5
+  },
+  "6257": {
+    "nome": "Granarolo Faentino",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "FAENZA",
+    "quota": 1.5
+  },
+  "6259": {
+    "nome": "Cusercoli",
+    "bacino": "RONCO",
+    "sottobacino": "RONCO",
+    "comune": "CIVITELLA DI ROMAGNA",
+    "quota": 1.5
+  },
+  "6260": {
+    "nome": "S. Nicolo'",
+    "bacino": "PIANURA FRA TIDONE E TREBBIA",
+    "sottobacino": "PIANURA FRA TIDONE E TREBBIA",
+    "comune": "ROTTOFRENO",
+    "quota": 1.5
+  },
+  "6261": {
+    "nome": "Castellazzo Villanova d'Arda",
+    "bacino": "ONGINA",
+    "sottobacino": "ONGINA",
+    "comune": "VILLANOVA SULL'ARDA",
+    "quota": 1.5
+  },
+  "6263": {
+    "nome": "S. Felice sul Panaro",
+    "bacino": "PIANURA FRA SECCHIA E PANARO",
+    "sottobacino": "PIANURA FRA SECCHIA E PANARO",
+    "comune": "SAN FELICE SUL PANARO",
+    "quota": 1.5
+  },
+  "6264": {
+    "nome": "Padulle Sala Bolognese",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "SALA BOLOGNESE",
+    "quota": 1.5
+  },
+  "6267": {
+    "nome": "Mulazzano",
+    "bacino": "MARANO",
+    "sottobacino": "MARANO",
+    "comune": "CORIANO",
+    "quota": 1.5
+  },
+  "6270": {
+    "nome": "Morciano",
+    "bacino": "TAVOLLO",
+    "sottobacino": "TAVOLLO",
+    "comune": "SAN GIOVANNI IN MARIGNANO",
+    "quota": 1.5
+  },
+  "6289": {
+    "nome": "Modigliana Arpa",
+    "bacino": "MONTONE",
+    "sottobacino": "MONTONE",
+    "comune": "MODIGLIANA",
+    "quota": 1.5
+  },
+  "6640": {
+    "nome": "Sellarino Voghiera",
+    "bacino": "PIANURA FRA PO E RENO",
+    "sottobacino": "PIANURA FRA PO E RENO",
+    "comune": "VOGHIERA",
+    "quota": 1.5
+  },
+  "6643": {
+    "nome": "Mirabello",
+    "bacino": "PIANURA FRA PO E RENO",
+    "sottobacino": "PIANURA FRA PO E RENO",
+    "comune": "TERRE DEL RENO",
+    "quota": 1.5
+  },
+  "7218": {
+    "nome": "Zola Predosa",
+    "bacino": "SAMOGGIA",
+    "sottobacino": "GHIRONDA",
+    "comune": "ZOLA PREDOSA",
+    "quota": 1.5
+  },
+  "9889": {
+    "nome": "S. Paola",
+    "bacino": "RUBICONE",
+    "sottobacino": "RUBICONE",
+    "comune": "RONCOFREDDO",
+    "quota": 1.5
+  },
+  "10141": {
+    "nome": "Cortile di Carpi",
+    "bacino": "PIANURA FRA CROSTOLO E SECCHIA",
+    "sottobacino": "PIANURA FRA CROSTOLO E SECCHIA",
+    "comune": "CARPI",
+    "quota": 1.5
+  },
+  "11099": {
+    "nome": "Santarcangelo di Romagna",
+    "bacino": "USO",
+    "sottobacino": "USO",
+    "comune": "SANT'ARCANGELO DI ROMAGNA",
+    "quota": 1.5
+  },
+  "11103": {
+    "nome": "Pennabilli",
+    "bacino": "MARECCHIA",
+    "sottobacino": "MARECCHIA",
+    "comune": "PENNABILLI",
+    "quota": 1.5
+  },
+  "11104": {
+    "nome": "Cattolica",
+    "bacino": "TAVOLLO",
+    "sottobacino": "TAVOLLO",
+    "comune": "CATTOLICA",
+    "quota": 1.5
+  },
+  "11105": {
+    "nome": "S. Marino",
+    "bacino": "MARECCHIA",
+    "sottobacino": "MARECCHIA",
+    "comune": "",
+    "quota": 1.5
+  },
+  "11109": {
+    "nome": "Groppallo",
+    "bacino": "NURE",
+    "sottobacino": "NURE",
+    "comune": "FARINI",
+    "quota": 1.5
+  },
+  "11110": {
+    "nome": "Prugnolo",
+    "bacino": "QUADERNA",
+    "sottobacino": "QUADERNA",
+    "comune": "CASTEL SAN PIETRO TERME",
+    "quota": 1.5
+  },
+  "11282": {
+    "nome": "Marzaglia",
+    "bacino": "PANARO",
+    "sottobacino": "NAVIGLIO",
+    "comune": "MODENA",
+    "quota": 1.5
+  },
+  "12307": {
+    "nome": "Loco Carchelli",
+    "bacino": "TREBBIA",
+    "sottobacino": "",
+    "comune": "",
+    "quota": 1.5
+  },
+  "12411": {
+    "nome": "Bologna San Luca",
+    "bacino": "RENO",
+    "sottobacino": "RENO",
+    "comune": "BOLOGNA",
+    "quota": 1.5
+  },
+  "12459": {
+    "nome": "Guagnino",
+    "bacino": "PIANURA FRA PO E RENO",
+    "sottobacino": "PIANURA FRA PO E RENO",
+    "comune": "COMACCHIO",
+    "quota": 1.5
+  },
+  "12461": {
+    "nome": "Lago Scaffaiolo",
+    "bacino": "PANARO",
+    "sottobacino": "LEO",
+    "comune": "FANANO",
+    "quota": 1.5
+  },
+  "12462": {
+    "nome": "Fiorenzuola d'Arda",
+    "bacino": "ARDA",
+    "sottobacino": "ARDA",
+    "comune": "FIORENZUOLA D'ARDA",
+    "quota": 1.5
+  },
+  "12465": {
+    "nome": "Lama",
+    "bacino": "RONCO",
+    "sottobacino": "RONCO",
+    "comune": "BAGNO DI ROMAGNA",
+    "quota": 1.5
+  },
+  "12466": {
+    "nome": "Campigna",
+    "bacino": "RONCO",
+    "sottobacino": "RONCO",
+    "comune": "SANTA SOFIA",
+    "quota": 1.5
+  },
+  "12467": {
+    "nome": "Diga di Ridracoli",
+    "bacino": "RONCO",
+    "sottobacino": "RONCO",
+    "comune": "BAGNO DI ROMAGNA",
+    "quota": 1.5
+  },
+  "12468": {
+    "nome": "Capaccio",
+    "bacino": "RONCO",
+    "sottobacino": "RONCO",
+    "comune": "BAGNO DI ROMAGNA",
+    "quota": 1.5
+  },
+  "12479": {
+    "nome": "Rimini Ausa",
+    "bacino": "MARECCHIA",
+    "sottobacino": "AUSA",
+    "comune": "RIMINI",
+    "quota": 1.5
+  },
+  "12633": {
+    "nome": "Castel del Rio",
+    "bacino": "SANTERNO",
+    "sottobacino": "SANTERNO",
+    "comune": "CASTEL DEL RIO",
+    "quota": 1.5
+  },
+  "12710": {
+    "nome": "Pontenure",
+    "bacino": "NURE",
+    "sottobacino": "NURE",
+    "comune": "PIACENZA",
+    "quota": 1.5
+  },
+  "12712": {
+    "nome": "Guardasone",
+    "bacino": "ENZA",
+    "sottobacino": "ENZA",
+    "comune": "TRAVERSETOLO",
+    "quota": 1.5
+  },
+  "12715": {
+    "nome": "Ramiola",
+    "bacino": "TARO",
+    "sottobacino": "TARO",
+    "comune": "MEDESANO",
+    "quota": 1.5
+  },
+  "12719": {
+    "nome": "Canocchia Botte monte",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "BOLOGNA",
+    "quota": 1.5
+  },
+  "12720": {
+    "nome": "Fondo Martignone",
+    "bacino": "SAMOGGIA",
+    "sottobacino": "SAMOGGIA",
+    "comune": "VALSAMOGGIA",
+    "quota": 1.5
+  },
+  "12721": {
+    "nome": "Cassa Dosolo",
+    "bacino": "PIANURA RENO",
+    "sottobacino": "PIANURA RENO",
+    "comune": "SALA BOLOGNESE",
+    "quota": 1.5
+  },
+  "12847": {
+    "nome": "Sermide",
+    "bacino": "PO",
+    "sottobacino": "PO",
+    "comune": "",
+    "quota": 1.5
+  },
+  "12994": {
+    "nome": "Paderno",
+    "bacino": "RENO",
+    "sottobacino": "RAVONE",
+    "comune": "BOLOGNA",
+    "quota": 1.5
+  },
+  "12997": {
+    "nome": "S. Cassiano sul Lamone",
+    "bacino": "LAMONE",
+    "sottobacino": "LAMONE",
+    "comune": "BRISIGHELLA",
+    "quota": 1.5
+  },
+  "13034": {
+    "nome": "Vetto Pluvio",
+    "bacino": "ENZA",
+    "sottobacino": "ENZA",
+    "comune": "VETTO",
+    "quota": 1.5
+  },
+  "14025": {
+    "nome": "La Nave Russa",
+    "bacino": "PIANURA TARO",
+    "sottobacino": "PIANURA TARO",
+    "comune": "NOCETO",
+    "quota": 1.5
+  },
+  "14026": {
+    "nome": "La Vezza",
+    "bacino": "TARO",
+    "sottobacino": "RECCHIO",
+    "comune": "FONTEVIVO",
+    "quota": 1.5
+  },
+  "14027": {
+    "nome": "Campanara",
+    "bacino": "TARO",
+    "sottobacino": "TARO",
+    "comune": "MEDESANO",
+    "quota": 1.5
+  },
+  "14028": {
+    "nome": "Ongina",
+    "bacino": "ARDA",
+    "sottobacino": "ARDA",
+    "comune": "POLESINE ZIBELLO",
+    "quota": 1.5
+  },
+  "14030": {
+    "nome": "Termina",
+    "bacino": "ENZA",
+    "sottobacino": "TERMINA",
+    "comune": "TRAVERSETOLO",
+    "quota": 1.5
+  },
+  "14101": {
+    "nome": "Bologna idrografico",
+    "bacino": "NAVILE - SAVENA ABBANDONATO",
+    "sottobacino": "NAVILE - SAVENA ABBANDONATO",
+    "comune": "BOLOGNA",
+    "quota": 1.5
+  },
+  "14327": {
+    "nome": "Ravarano",
+    "bacino": "PARMA",
+    "sottobacino": "BAGANZA",
+    "comune": "CALESTANO",
+    "quota": 1.5
+  },
+  "14328": {
+    "nome": "Fugazzolo",
+    "bacino": "PARMA",
+    "sottobacino": "BAGANZA",
+    "comune": "BERCETO",
+    "quota": 1.5
+  },
+  "14615": {
+    "nome": "Cantonale",
+    "bacino": "PIANURA FRA ONGINA E TARO",
+    "sottobacino": "PIANURA FRA ONGINA E TARO",
+    "comune": "POLESINE ZIBELLO",
+    "quota": 1.5
+  },
+  "14619": {
+    "nome": "Coltaro di Sissa",
+    "bacino": "PIANURA FRA TARO E PARMA",
+    "sottobacino": "PIANURA FRA TARO E PARMA",
+    "comune": "SISSA TRECASALI",
+    "quota": 1.5
+  },
+  "14629": {
+    "nome": "S. Geminiano",
+    "bacino": "ENZA",
+    "sottobacino": "ENZA",
+    "comune": "MONTECHIARUGOLO",
+    "quota": 1.5
+  },
+  "53010": {
+    "nome": "Gainago",
+    "bacino": "PIANURA FRA PARMA ED ENZA",
+    "sottobacino": "PIANURA FRA PARMA ED ENZA",
+    "comune": "TORRILE",
+    "quota": 1.5
+  },
+  "53016": {
+    "nome": "Riccione Urbana",
+    "bacino": "PIANURA FRA MELO E CONCA",
+    "sottobacino": "",
+    "comune": "RICCIONE",
+    "quota": 1.5
+  },
+  "53089": {
+    "nome": "FIDENZA",
+    "bacino": "TARO",
+    "sottobacino": "STIRONE",
+    "comune": "FIDENZA",
+    "quota": 1.5
+  },
+  "53097": {
+    "nome": "S. Zeno",
+    "bacino": "MONTONE",
+    "sottobacino": "RABBI",
+    "comune": "GALEATA",
+    "quota": 1.5
+  },
+  "53128": {
+    "nome": "Novafeltria",
+    "bacino": "MARECCHIA",
+    "sottobacino": "MARECCHIA",
+    "comune": "NOVAFELTRIA",
+    "quota": 1.5
+  },
+  "53129": {
+    "nome": "Saludecio",
+    "bacino": "VENTENA",
+    "sottobacino": "VENTENA",
+    "comune": "SALUDECIO",
+    "quota": 1.5
+  },
+  "53131": {
+    "nome": "Castell'Arquato",
+    "bacino": "ARDA",
+    "sottobacino": "ARDA",
+    "comune": "CASTELL'ARQUATO",
+    "quota": 1.5
+  },
+  "53133": {
+    "nome": "Tredozio",
+    "bacino": "LAMONE",
+    "sottobacino": "MARZENO",
+    "comune": "TREDOZIO",
+    "quota": 1.5
+  },
+  "53134": {
+    "nome": "Premilcuore",
+    "bacino": "MONTONE",
+    "sottobacino": "RABBI",
+    "comune": "PREMILCUORE",
+    "quota": 1.5
+  },
+  "53138": {
+    "nome": "Verghereto",
+    "bacino": "SAVIO",
+    "sottobacino": "SAVIO",
+    "comune": "VERGHERETO",
+    "quota": 1.5
+  },
+  "53148": {
+    "nome": "Villa Ghigi",
+    "bacino": "RENO",
+    "sottobacino": "APOSA",
+    "comune": "BOLOGNA",
+    "quota": 1.5
+  },
+  "53149": {
+    "nome": "Frassinoro",
+    "bacino": "SECCHIA",
+    "sottobacino": "DRAGONE",
+    "comune": "FRASSINORO",
+    "quota": 1.5
+  },
+  "53222": {
+    "nome": "Fiorano",
+    "bacino": "SECCHIA",
+    "sottobacino": "SPEZZANO",
+    "comune": "FIORANO MODENESE",
+    "quota": 1.5
+  },
+  "53232": {
+    "nome": "Ponte Uso",
+    "bacino": "USO",
+    "sottobacino": "USO",
+    "comune": "SOGLIANO AL RUBICONE",
+    "quota": 1.5
+  },
+  "53233": {
+    "nome": "Monte Cerignone",
+    "bacino": "CONCA",
+    "sottobacino": "CONCA",
+    "comune": "",
+    "quota": 1.5
+  },
+  "53240": {
+    "nome": "Copparo",
+    "bacino": "PIANURA FRA PO E RENO",
+    "sottobacino": "PIANURA FRA PO E RENO",
+    "comune": "COPPARO",
+    "quota": 1.5
+  },
+  "53243": {
+    "nome": "Chiavica Rossa",
+    "bacino": "PIANURA FRA PARMA ED ENZA",
+    "sottobacino": "PIANURA FRA PARMA ED ENZA",
+    "comune": "PARMA",
+    "quota": 1.5
+  },
+  "53245": {
+    "nome": "Monte Colombo",
+    "bacino": "MELO",
+    "sottobacino": "MELO",
+    "comune": "MONTESCUDO - MONTE COLOMBO",
+    "quota": 1.5
+  },
+  "53246": {
+    "nome": "Ottone",
+    "bacino": "TREBBIA",
+    "sottobacino": "TREBBIA",
+    "comune": "OTTONE",
+    "quota": 1.5
+  },
+  "53247": {
+    "nome": "Rio Riccò",
+    "bacino": "TARO",
+    "sottobacino": "RICCO'",
+    "comune": "FORNOVO DI TARO",
+    "quota": 1.5
+  },
+  "53248": {
+    "nome": "Cafragna",
+    "bacino": "TARO",
+    "sottobacino": "SCODOGNA",
+    "comune": "FORNOVO DI TARO",
+    "quota": 1.5
+  },
+  "53255": {
+    "nome": "Farneto",
+    "bacino": "IDICE",
+    "sottobacino": "ZENA",
+    "comune": "SAN LAZZARO DI SAVENA",
+    "quota": 1.5
+  },
+  "53432": {
+    "nome": "GIRALDA meteo",
+    "bacino": "PIANURA FRA PO E RENO",
+    "sottobacino": "PIANURA FRA PO E RENO",
+    "comune": "CODIGORO",
+    "quota": 1.5
+  },
+  "53433": {
+    "nome": "Monzuno",
+    "bacino": "RENO",
+    "sottobacino": "SAVENA",
+    "comune": "MONZUNO",
+    "quota": 1.5
+  },
+  "53434": {
+    "nome": "Riola di Vergato",
+    "bacino": "RENO",
+    "sottobacino": "RENO MONTANO",
+    "comune": "GRIZZANA MORANDI",
+    "quota": 1.5
+  },
+  "53435": {
+    "nome": "S. Pancrazio",
+    "bacino": "PIANURA FRA TARO E PARMA",
+    "sottobacino": "PIANURA FRA TARO E PARMA",
+    "comune": "PARMA",
+    "quota": 1.5
+  },
+  "53436": {
+    "nome": "Martinella",
+    "bacino": "PIANURA FRA PO E RENO",
+    "sottobacino": "PIANURA FRA PO E RENO",
+    "comune": "OSTELLATO",
+    "quota": 1.5
+  },
+  "53437": {
+    "nome": "Umana",
+    "bacino": "PIANURA FRA PO E RENO",
+    "sottobacino": "PIANURA FRA PO E RENO",
+    "comune": "ARGENTA",
+    "quota": 1.5
+  },
+  "53438": {
+    "nome": "Malborghetto di Boara",
+    "bacino": "PIANURA FRA PO E RENO",
+    "sottobacino": "PIANURA FRA PO E RENO",
+    "comune": "FERRARA",
+    "quota": 1.5
+  },
+  "53439": {
+    "nome": "Settefonti",
+    "bacino": "QUADERNA",
+    "sottobacino": "QUADERNA",
+    "comune": "OZZANO DELL'EMILIA",
+    "quota": 1.5
+  },
+  "53440": {
+    "nome": "Serpieri",
+    "bacino": "RENO",
+    "sottobacino": "NAVILE - SAVENA ABBANDONATO",
+    "comune": "BOLOGNA",
+    "quota": 1.5
+  },
+  "53441": {
+    "nome": "Marina di Ravenna",
+    "bacino": "PIANURA FRA LAMONE E FIUMI UNITI",
+    "sottobacino": "PIANURA FRA LAMONE E FIUMI UNITI",
+    "comune": "RAVENNA",
+    "quota": 1.5
+  },
+  "53442": {
+    "nome": "Rocca San Casciano Meteo",
+    "bacino": "FIUMI UNITI",
+    "sottobacino": "MONTONE",
+    "comune": "ROCCA SAN CASCIANO",
+    "quota": 1.5
+  },
+  "53443": {
+    "nome": "Diga di Pavana",
+    "bacino": "RENO",
+    "sottobacino": "RENO MONTANO",
+    "comune": "CASTEL DI CASIO",
+    "quota": 1.5
+  },
+  "53444": {
+    "nome": "Diga di Brasimone",
+    "bacino": "RENO",
+    "sottobacino": "RENO MONTANO",
+    "comune": "CAMUGNANO",
+    "quota": 1.5
+  },
+  "53445": {
+    "nome": "Idrovora Fosso Ghiaia",
+    "bacino": "PIANURA FRA FIUMI UNITI E BEVANO",
+    "sottobacino": "PIANURA FRA FIUMI UNITI E BEVANO",
+    "comune": "RAVENNA",
+    "quota": 1.5
+  },
+  "53446": {
+    "nome": "DIga di Quarto",
+    "bacino": "SAVIO",
+    "sottobacino": "SAVIO",
+    "comune": "SARSINA",
+    "quota": 1.5
+  },
+  "53447": {
+    "nome": "Corniolo",
+    "bacino": "FIUMI UNITI",
+    "sottobacino": "RONCO",
+    "comune": "SANTA SOFIA",
+    "quota": 1.5
+  },
+  "53448": {
+    "nome": "Diga di Suviana",
+    "bacino": "RENO",
+    "sottobacino": "RENO MONTANO",
+    "comune": "CAMUGNANO",
+    "quota": 1.5
+  },
+  "53449": {
+    "nome": "Codigoro",
+    "bacino": "PIANURA FRA PO E RENO",
+    "sottobacino": "PIANURA FRA PO E RENO",
+    "comune": "CODIGORO",
+    "quota": 1.5
+  },
+  "53451": {
+    "nome": "Castelnovo di Sotto",
+    "bacino": "PIANURA FRA ENZA E CROSTOLO",
+    "sottobacino": "PIANURA FRA ENZA E CROSTOLO",
+    "comune": "CASTELNOVO DI SOTTO",
+    "quota": 1.5
+  },
+  "53452": {
+    "nome": "Ravenna urbana",
+    "bacino": "PIANURA FRA LAMONE E MONTONE",
+    "sottobacino": "PIANURA FRA LAMONE E MONTONE",
+    "comune": "RAVENNA",
+    "quota": 1.5
+  },
+  "53453": {
+    "nome": "Forlì Urbana",
+    "bacino": "RONCO",
+    "sottobacino": "RONCO",
+    "comune": "FORLI'",
+    "quota": 1.5
+  },
+  "53454": {
+    "nome": "Modena urbana",
+    "bacino": "PANARO",
+    "sottobacino": "NAVIGLIO",
+    "comune": "MODENA",
+    "quota": 1.5
+  },
+  "53455": {
+    "nome": "Loiano Meteo",
+    "bacino": "IDICE",
+    "sottobacino": "SAVENA",
+    "comune": "LOIANO",
+    "quota": 1.5
+  },
+  "53456": {
+    "nome": "Rullato",
+    "bacino": "SAVIO",
+    "sottobacino": "BORELLO",
+    "comune": "CIVITELLA DI ROMAGNA",
+    "quota": 1.5
+  },
+  "53457": {
+    "nome": "Molino di Zena",
+    "bacino": "IDICE",
+    "sottobacino": "ZENA",
+    "comune": "PIANORO",
+    "quota": 1.5
+  },
+  "53462": {
+    "nome": "Ponte Albergone",
+    "bacino": "LAMONE",
+    "sottobacino": "LAMONE",
+    "comune": "BAGNACAVALLO",
+    "quota": 1.5
+  }
+}
