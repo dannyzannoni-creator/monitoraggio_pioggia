@@ -626,21 +626,6 @@
             color: #2563eb;
         }
 
-        .basemap-toast {
-            position: absolute;
-            left: 10px;
-            bottom: 10px;
-            z-index: 850;
-            background: rgba(15, 23, 42, 0.85);
-            color: #f8fafc;
-            font-size: 11.5px;
-            font-weight: 600;
-            padding: 5px 10px;
-            border-radius: 7px;
-            display: none;
-            pointer-events: none;
-        }
-
         .loading-overlay {
             position: absolute;
             inset: 0;
@@ -1225,7 +1210,7 @@
                 </div>
             </div>
 
-            <!-- CONTROLLI MAPPA + SFONDO -->
+            <!-- CONTROLLI MAPPA + SFONDO (SOLO OPENSTREETMAP, TOPOGRAFICA, SATELLITE) -->
             <div class="map-controls">
                 <div class="ctrl-group">
                     <label class="ctrl-check">
@@ -1248,14 +1233,10 @@
                 </div>
                 <div class="ctrl-group">
                     <select id="sel-basemap" class="select-styled"
-                        style="min-width:165px; padding:5px 8px; font-size:12.5px;"
-                        onchange="cambiaSfondoMappa(this.value, false)">
-                        <option value="carto_voyager" selected>🗺️ OSM Voyager (Consigliata)</option>
-                        <option value="osm_de">🗺️ OpenStreetMap (Mirror DE)</option>
-                        <option value="osm_standard">🗺️ OpenStreetMap Standard</option>
-                        <option value="esri_street">🗺️ Esri Stradale</option>
-                        <option value="carto_light">🗺️ OSM Chiara (Contrasto)</option>
-                        <option value="opentopo">⛰️ Topografica (Rilievi)</option>
+                        style="min-width:155px; padding:5px 8px; font-size:12.5px;"
+                        onchange="cambiaSfondoMappa(this.value)">
+                        <option value="osm" selected>🗺️ OpenStreetMap</option>
+                        <option value="opentopo">⛰️ Topografica</option>
                         <option value="esri_sat">🛰️ Satellite</option>
                     </select>
                     <div class="opacity-wrap">
@@ -1269,7 +1250,6 @@
 
             <div class="map-wrapper">
                 <div id="map"></div>
-                <div class="basemap-toast" id="basemap-toast"></div>
                 <div class="loading-overlay" id="map-loading">
                     <div class="spinner"></div>
                     <div id="loading-msg">Scaricamento pluviometri ARPAE...</div>
@@ -1576,72 +1556,49 @@
         }
 
         // ============================================================
-        // 2. GESTIONE SFONDI MAPPA (CASCATA ANTI-BLOCCO SU FALLIMENTO)
+        // 2. GESTIONE SFONDI MAPPA (OPENSTREETMAP, TOPOGRAFICA, SATELLITE)
         // ============================================================
         const BASEMAPS = {
-            carto_voyager: {
-                label: 'OSM Voyager',
-                url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-                options: { attribution: '© OpenStreetMap © CARTO • Dati ARPAE ER', subdomains: 'abcd', maxZoom: 19 }
-            },
-            osm_de: {
-                label: 'OpenStreetMap (DE)',
-                url: 'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
-                options: { attribution: '© OpenStreetMap contributors • Dati ARPAE ER', maxZoom: 18 }
-            },
-            osm_standard: {
-                label: 'OpenStreetMap Standard',
+            osm: {
                 url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                options: { attribution: '© OpenStreetMap contributors • Dati ARPAE ER', maxZoom: 19 }
-            },
-            esri_street: {
-                label: 'Esri Stradale',
-                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-                options: { attribution: '© Esri • Dati ARPAE ER', maxZoom: 18 }
-            },
-            carto_light: {
-                label: 'OSM Chiara',
-                url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-                options: { attribution: '© OpenStreetMap © CARTO • Dati ARPAE ER', subdomains: 'abcd', maxZoom: 19 }
+                options: { attribution: '© OpenStreetMap contributors • Dati ARPAE ER', maxZoom: 19 },
+                fallbacks: [
+                    {
+                        url: 'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
+                        options: { attribution: '© OpenStreetMap contributors • Dati ARPAE ER', maxZoom: 18 }
+                    },
+                    {
+                        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+                        options: { attribution: '© OpenStreetMap © CARTO • Dati ARPAE ER', subdomains: 'abcd', maxZoom: 19 }
+                    }
+                ]
             },
             opentopo: {
-                label: 'OpenTopoMap',
                 url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-                options: { attribution: '© OpenStreetMap © OpenTopoMap • Dati ARPAE ER', subdomains: 'abc', maxZoom: 17 }
+                options: { attribution: '© OpenStreetMap © OpenTopoMap • Dati ARPAE ER', subdomains: 'abc', maxZoom: 17 },
+                fallbacks: []
             },
             esri_sat: {
-                label: 'Esri Satellite',
                 url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-                options: { attribution: '© Esri • Dati ARPAE ER', maxZoom: 18 }
+                options: { attribution: '© Esri • Dati ARPAE ER', maxZoom: 18 },
+                fallbacks: []
             }
         };
 
-        const FALLBACK_CHAIN = ['carto_voyager', 'esri_street', 'osm_de', 'carto_light', 'osm_standard'];
-        let basemapAttempted = new Set();
-        let basemapToastTimer = null;
-
-        function mostraAvvisoSfondo(msg) {
-            const el = document.getElementById('basemap-toast');
-            if (!el) return;
-            el.textContent = msg;
-            el.style.display = 'block';
-            clearTimeout(basemapToastTimer);
-            basemapToastTimer = setTimeout(() => { el.style.display = 'none'; }, 4500);
-        }
-
-        function cambiaSfondoMappa(key, isAutoFallback = false) {
+        function cambiaSfondoMappa(key, fallbackIndex = -1) {
             if (!map || !BASEMAPS[key]) return;
-            if (!isAutoFallback) basemapAttempted.clear();
-            basemapAttempted.add(key);
-
             if (currentBaseLayer) map.removeLayer(currentBaseLayer);
 
             const cfg = BASEMAPS[key];
+            const source = (fallbackIndex >= 0 && cfg.fallbacks && cfg.fallbacks[fallbackIndex])
+                ? cfg.fallbacks[fallbackIndex]
+                : cfg;
+
             let loadedCount = 0;
             let errorCount = 0;
             let switched = false;
 
-            const layer = L.tileLayer(cfg.url, cfg.options);
+            const layer = L.tileLayer(source.url, source.options);
 
             layer.on('tileload', () => {
                 loadedCount++;
@@ -1649,17 +1606,9 @@
 
             layer.on('tileerror', () => {
                 errorCount++;
-                if (!switched && loadedCount === 0 && errorCount >= 3) {
+                if (!switched && loadedCount === 0 && errorCount >= 3 && cfg.fallbacks && (fallbackIndex + 1) < cfg.fallbacks.length) {
                     switched = true;
-                    const nextKey = FALLBACK_CHAIN.find(k => !basemapAttempted.has(k));
-                    if (nextKey) {
-                        const notaLocale = (key === 'osm_standard' && window.location.protocol === 'file:')
-                            ? ' (OSM Standard blocca file://)'
-                            : '';
-                        mostraAvvisoSfondo(`Sfondo ${cfg.label} non raggiungibile${notaLocale} → passato a ${BASEMAPS[nextKey].label}`);
-                        document.getElementById('sel-basemap').value = nextKey;
-                        cambiaSfondoMappa(nextKey, true);
-                    }
+                    cambiaSfondoMappa(key, fallbackIndex + 1);
                 }
             });
 
@@ -1909,7 +1858,7 @@
 
         function avviaAutoRefresh() {
             fermaAutoRefresh();
-            if (historyMode) return; // Mai attivo in modalità storico
+            if (historyMode) return;
             autoRefreshTimer = setInterval(() => {
                 if (!historyMode) caricaPioggia(true);
             }, AUTO_REFRESH_MS);
@@ -1933,7 +1882,6 @@
                 esciDaStorico();
                 return;
             }
-            // Disattiva eventuale simulazione sintetica per mostrare i dati reali ARPAE
             if (simulationMode) {
                 simulationMode = false;
                 document.getElementById('btn-simula').classList.remove('sim-active');
@@ -1943,7 +1891,6 @@
             historyMode = true;
             fermaAutoRefresh();
             historyAnchorNow = Math.floor(Date.now() / (15 * 60 * 1000)) * (15 * 60 * 1000);
-            // Parte di default 24 ore indietro rispetto ad adesso per esplorare subito lo storico
             historyTimestamp = clampHistoryMs(historyAnchorNow - 24 * 3600 * 1000);
 
             document.getElementById('btn-storico').classList.add('hist-active');
@@ -2006,7 +1953,6 @@
                 fermaReplay();
                 return;
             }
-            // Se siamo già alla fine della finestra, riparte da -24h per lanciare il replay
             if (historyTimestamp >= historyAnchorNow) {
                 historyTimestamp = clampHistoryMs(historyAnchorNow - 24 * 3600 * 1000);
                 sincronizzaControlliStorico();
@@ -2026,7 +1972,6 @@
             historyTimestamp = clampHistoryMs(nextTs);
             sincronizzaControlliStorico();
 
-            // Caricamento fluido senza overlay scuro per osservare l'animazione sulla mappa
             await caricaPioggia(true, true);
 
             if (!replayPlaying || !historyMode) return;
@@ -2253,7 +2198,6 @@
         }
 
         async function caricaPioggia(isBackground = false, isReplayFrame = false) {
-            // Blocca l'auto-aggiornamento automatico mentre si è in modalità storico
             if (isBackground && !isReplayFrame && historyMode) return;
 
             const cfg = WINDOWS_CONFIG[currentWindow];
@@ -3448,7 +3392,7 @@
             map.getPane('borderPane').style.zIndex = 380;
             map.getPane('borderPane').style.pointerEvents = 'none';
 
-            cambiaSfondoMappa('carto_voyager', false);
+            cambiaSfondoMappa('osm');
 
             labelsLayer = L.layerGroup().addTo(map);
             userMarkerLayer = L.layerGroup().addTo(map);
