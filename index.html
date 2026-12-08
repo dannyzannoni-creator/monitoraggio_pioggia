@@ -404,7 +404,7 @@
             border: 1px solid #bae6fd;
             border-radius: 10px;
             padding: 9px 12px;
-            margin-top: 8px;
+            margin-bottom: 10px;
             display: none;
         }
 
@@ -1088,6 +1088,12 @@
             color: white;
         }
 
+        .btn-mini.btn-pos {
+            padding: 3px 7px;
+            font-size: 11.5px;
+            border-radius: 6px;
+        }
+
         /* MODALE GRAFICO */
         .modal-overlay {
             position: fixed;
@@ -1237,7 +1243,7 @@
                     <button type="button" class="btn-replay" id="btn-replay-play" onclick="togglePlayReplay()">▶
                         Play</button>
                     <button type="button" class="btn-replay" title="Passo avanti" onclick="spostaStorico(1)">⏭</button>
-                    <button type="button" class="btn-replay live-btn" onclick="esciDaStorico()">📡 Torna Live</button>
+                    <button type="button" class="btn-replay live-btn" onclick="esciDaStorico()">Torna Live</button>
                 </div>
             </div>
             <div class="replay-slider-row">
@@ -1338,14 +1344,19 @@
                         <input type="checkbox" id="chk-interp" checked onchange="aggiornaVisibilitaLayer()">
                         Interpolazione
                     </label>
+                    <div class="opacity-wrap" title="Opacità del layer di interpolazione IDW">
+                        <span>Opacità IDW</span>
+                        <input type="range" id="range-opacity" min="0.15" max="0.95" step="0.05" value="0.70"
+                            oninput="aggiornaOpacita(this.value)">
+                    </div>
                     <label class="ctrl-check" id="lbl-radar"
                         title="Attiva il mosaico Radar Pioggia DPC-ARPAE (Gattatico + S. Pietro Capofiume) o RainViewer">
                         <input type="checkbox" id="chk-radar" onchange="onToggleRadar()">
-                        📡 Radar
+                        Radar
                     </label>
                     <label class="ctrl-check">
                         <input type="checkbox" id="chk-bacini" checked onchange="aggiornaVisibilitaLayer()">
-                        Confini Bacini
+                        Bacini
                     </label>
                     <label class="ctrl-check" id="lbl-select-bacini"
                         title="Attiva il click e il passaggio mouse sui poligoni dei bacini">
@@ -1365,20 +1376,15 @@
                         <option value="opentopo">⛰️ Topografica</option>
                         <option value="esri_sat">🛰️ Satellite</option>
                     </select>
-                    <div class="opacity-wrap" title="Opacità del layer di interpolazione IDW">
-                        <span>Opacità IDW</span>
-                        <input type="range" id="range-opacity" min="0.15" max="0.95" step="0.05" value="0.70"
-                            oninput="aggiornaOpacita(this.value)">
-                    </div>
-                    <button class="btn-mini" onclick="centraSuPosizione()">📍 Posizione</button>
+                    <button class="btn-mini btn-pos" onclick="centraSuPosizione()">📍 Posizione</button>
                 </div>
             </div>
 
-            <!-- BARRA RADAR PIOGGIA (VISIBILE QUANDO 📡 RADAR È ATTIVO) -->
+            <!-- BARRA RADAR PIOGGIA (VISIBILE QUANDO RADAR È ATTIVO) -->
             <div class="radar-bar" id="radar-bar">
                 <div class="radar-top-row">
                     <span class="radar-badge" id="radar-status-badge">
-                        📡 Radar DPC-ARPAE (Gattatico + S. Pietro Capofiume) • Live
+                        DPC-ARPAE (Gattatico + S. Pietro Capofiume) • Live
                     </span>
                     <div class="radar-controls-group">
                         <select id="sel-radar-source" class="radar-select" title="Sorgente Radar"
@@ -1390,7 +1396,7 @@
                             onchange="onCambiaProdottoRadar(this.value)">
                             <option value="sri" selected>Pioggia Istantanea (SRI mm/h)</option>
                             <option value="vmi">Riflettività / Temporali (VMI dBZ)</option>
-                            <option value="auto_srt">Cumulata Radar (Auto da finestra)</option>
+                            <option value="auto_srt">Cumulata (Auto da finestra)</option>
                             <option value="hrd">Piogge Intense (HRD)</option>
                             <option value="ir108">Satellite Infrarosso (IR 10.8 µm)</option>
                         </select>
@@ -1407,7 +1413,7 @@
                     <button type="button" class="btn-radar" title="Frame precedente"
                         onclick="spostaFrameRadar(-1)">⏮</button>
                     <button type="button" class="btn-radar" id="btn-radar-play" onclick="togglePlayRadar()">▶
-                        Anima 2h</button>
+                        2h</button>
                     <button type="button" class="btn-radar" title="Frame successivo"
                         onclick="spostaFrameRadar(1)">⏭</button>
                     <span id="radar-min-lbl">-2h</span>
@@ -1418,6 +1424,16 @@
                 <div class="radar-sync-note" id="radar-sync-note">
                     🔗 Radar sincronizzato automaticamente con la data/ora della modalità Storico / Replay
                 </div>
+            </div>
+
+            <div class="radar-legend-box" id="radar-legend-box">
+                <div class="legend-title">
+                    <span id="radar-legend-heading">Scala Radar DPC-ARPAE — Intensità precipitazione SRI (mm/h)</span>
+                    <span id="radar-legend-source">Fonte: Mosaico Rete Radar Nazionale DPC (include ARPAE Gattatico
+                        &amp; S. Pietro Capofiume • Auto-aggiornamento: 2 min)</span>
+                </div>
+                <div class="legend-bar" id="radar-legend-bar"></div>
+                <div class="legend-ticks" id="radar-legend-ticks"></div>
             </div>
 
             <div class="map-wrapper">
@@ -1436,16 +1452,6 @@
                 </div>
                 <div class="legend-bar" id="legend-bar"></div>
                 <div class="legend-ticks" id="legend-ticks"></div>
-            </div>
-
-            <div class="radar-legend-box" id="radar-legend-box">
-                <div class="legend-title">
-                    <span id="radar-legend-heading">Scala Radar DPC-ARPAE — Intensità precipitazione SRI (mm/h)</span>
-                    <span id="radar-legend-source">Fonte: Mosaico Rete Radar Nazionale DPC (include ARPAE Gattatico
-                        &amp; S. Pietro Capofiume)</span>
-                </div>
-                <div class="legend-bar" id="radar-legend-bar"></div>
-                <div class="legend-ticks" id="radar-legend-ticks"></div>
             </div>
         </div>
 
@@ -1512,6 +1518,7 @@
         // 1. CONFIGURAZIONE FINESTRE TEMPORALI, STORICO 5 GG E SCALA COLORI
         // ============================================================
         const AUTO_REFRESH_MS = 2 * 60 * 1000; // Auto-ricaricamento ogni 2 minuti (solo in Live)
+        const RADAR_AUTO_REFRESH_MS = 2 * 60 * 1000; // Auto-aggiornamento Radar ogni 2 minuti (solo in Live)
         const MAX_HISTORY_HOURS = 120;         // Profondità cache API ARPAE: 5 giorni (120 ore)
         const SLIDER_STEP_MIN = 15;            // Risoluzione cursore storico: 15 minuti
         const SLIDER_MAX_TICKS = (MAX_HISTORY_HOURS * 60) / SLIDER_STEP_MIN; // 480 step
@@ -1597,6 +1604,8 @@
         let radarFrames = [];           // Array di { ts, label, path?, isLive?, isNowcast? }
         let radarFrameIndex = 0;
         let rainViewerCache = null;     // { fetchedAt, host, frames }
+        let radarAutoRefreshTimer = null;
+        let radarCacheBust = Date.now();
 
         // Griglia IDW numerica salvata per il calcolo della media areale e del volume
         let idwGridData = null;
@@ -2095,6 +2104,7 @@
             }
 
             fermaAnimazioneRadar();
+            fermaAutoRefreshRadar();
             historyMode = true;
             fermaAutoRefresh();
             historyAnchorNow = Math.floor(Date.now() / (15 * 60 * 1000)) * (15 * 60 * 1000);
@@ -2115,7 +2125,9 @@
             document.getElementById('replay-bar').classList.remove('visible');
             aggiornaUIRadar();
             if (radarEnabled) {
-                inizializzaFrameRadar().then(() => aggiornaRadarLayer());
+                radarCacheBust = Date.now();
+                inizializzaFrameRadar(true).then(() => aggiornaRadarLayer());
+                avviaAutoRefreshRadar();
             }
             caricaPioggia(false);
         }
@@ -2474,12 +2486,13 @@
                 renderBacini();
                 renderElenco();
 
-                // Sincronizza il layer Radar se attivo (Live refresh o frame Storico/Replay)
+                // Sincronizza il layer Radar se attivo (manuale in Live o frame Storico/Replay)
                 if (radarEnabled && !radarPlaying) {
-                    if (!historyMode && radarFrameIndex >= Math.max(0, radarFrames.length - 1)) {
-                        inizializzaFrameRadar().then(() => aggiornaRadarLayer());
-                    } else if (historyMode) {
+                    if (historyMode) {
                         aggiornaRadarLayer();
+                    } else if (!isBackground) {
+                        aggiornaRadarLiveSeAttivo(true);
+                        avviaAutoRefreshRadar();
                     }
                 }
             } catch (err) {
@@ -3531,7 +3544,7 @@
                 const cfg = WINDOWS_CONFIG[currentWindow] || WINDOWS_CONFIG['1h'];
                 return {
                     layer: cfg.srtLayer,
-                    label: `Cumulata Radar ${cfg.srtLabel}`,
+                    label: `Cumulata ${cfg.srtLabel}`,
                     stepMin: 60,
                     isSrt: true
                 };
@@ -3559,8 +3572,8 @@
             }
             document.getElementById('radar-legend-heading').textContent = heading;
             document.getElementById('radar-legend-source').textContent = radarSource === 'rainviewer'
-                ? 'Fonte: RainViewer Global Radar (aggiornamento 10 min • copertura ER completa)'
-                : 'Fonte: Mosaico Rete Radar Nazionale DPC WMS (include radar ARPAE Gattatico & S. Pietro Capofiume)';
+                ? 'Fonte: RainViewer Global Radar (copertura ER completa • Auto-aggiornamento: 2 min)'
+                : 'Fonte: Mosaico Rete Radar Nazionale DPC WMS (include radar ARPAE Gattatico & S. Pietro Capofiume • Auto-aggiornamento: 2 min)';
             document.getElementById('radar-legend-bar').style.background = cfg.grad;
             document.getElementById('radar-legend-ticks').innerHTML = cfg.ticks.map(t => `<span>${t}</span>`).join('');
         }
@@ -3576,7 +3589,7 @@
             if (historyMode && radarSource === 'dpc') {
                 animRow.style.display = 'none';
                 syncNote.style.display = 'block';
-                syncNote.textContent = `🔗 Radar DPC-ARPAE sincronizzato con Storico / Replay (${historyTimestamp ? formatDataOraIt(historyTimestamp) : '-'})`;
+                syncNote.textContent = `🔗 DPC-ARPAE sincronizzato con Storico / Replay (${historyTimestamp ? formatDataOraIt(historyTimestamp) : '-'})`;
             } else if (historyMode && radarSource === 'rainviewer') {
                 animRow.style.display = 'flex';
                 syncNote.style.display = 'block';
@@ -3591,7 +3604,7 @@
 
         async function caricaFrameRainViewer(force = false) {
             const now = Date.now();
-            if (!force && rainViewerCache && (now - rainViewerCache.fetchedAt) < 4 * 60 * 1000) {
+            if (!force && rainViewerCache && (now - rainViewerCache.fetchedAt) < 90 * 1000) {
                 return rainViewerCache;
             }
             const r = await fetch(RAINVIEWER_API_URL, { cache: 'no-store' });
@@ -3750,8 +3763,10 @@
                 });
 
                 document.getElementById('radar-time-lbl').textContent = frame.label;
-                document.getElementById('radar-status-badge').textContent =
-                    `📡 Radar RainViewer • ${frame.isNowcast ? 'Nowcast ' : 'Osservato '}${formatDataOraIt(frame.ts)}`;
+                const oraCheckRv = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+                document.getElementById('radar-status-badge').textContent = historyMode
+                    ? `RainViewer • ${frame.isNowcast ? 'Nowcast ' : 'Osservato '}${formatDataOraIt(frame.ts)}`
+                    : `RainViewer • ${frame.isNowcast ? 'Nowcast ' : 'Osservato '}${formatDataOraIt(frame.ts)} • Agg. ${oraCheckRv}`;
 
                 sostituisciLayerRadarConDoubleBuffer(newLayer);
                 return;
@@ -3787,12 +3802,18 @@
                 }
             }
 
+            if (!wmsParams.time) {
+                wmsParams._ = radarCacheBust;
+            }
+
             const newLayer = L.tileLayer.wms(DPC_WMS_URL, wmsParams);
 
             document.getElementById('radar-time-lbl').textContent =
                 (radarFrames[radarFrameIndex] && !historyMode) ? radarFrames[radarFrameIndex].label : timeLabel;
-            document.getElementById('radar-status-badge').textContent =
-                `📡 Radar DPC-ARPAE • ${info.label} • ${timeLabel}`;
+            const oraCheckDpc = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('radar-status-badge').textContent = historyMode
+                ? `DPC-ARPAE • ${info.label} • ${timeLabel}`
+                : `DPC-ARPAE • ${info.label} • ${timeLabel} • Agg. ${oraCheckDpc}`;
 
             let fallbackTriggered = false;
             const handleFallback = allowAutoFallback ? () => {
@@ -3808,37 +3829,73 @@
             sostituisciLayerRadarConDoubleBuffer(newLayer, handleFallback);
         }
 
+        function fermaAutoRefreshRadar() {
+            if (radarAutoRefreshTimer) {
+                clearInterval(radarAutoRefreshTimer);
+                radarAutoRefreshTimer = null;
+            }
+        }
+
+        function isFrameRadarLiveCorrente() {
+            if (radarFrames.length === 0) return true;
+            const cur = radarFrames[radarFrameIndex];
+            return Boolean(cur && cur.isLive);
+        }
+
+        async function aggiornaRadarLiveSeAttivo(forceFetch = true) {
+            if (!radarEnabled || historyMode || radarPlaying) return;
+            if (!isFrameRadarLiveCorrente()) return;
+            radarCacheBust = Date.now();
+            await inizializzaFrameRadar(forceFetch);
+            aggiornaRadarLayer(true);
+        }
+
+        function avviaAutoRefreshRadar() {
+            fermaAutoRefreshRadar();
+            if (!radarEnabled || historyMode) return;
+            radarAutoRefreshTimer = setInterval(() => {
+                aggiornaRadarLiveSeAttivo(true);
+            }, RADAR_AUTO_REFRESH_MS);
+        }
+
         async function onToggleRadar() {
             radarEnabled = document.getElementById('chk-radar').checked;
             if (!radarEnabled) {
                 fermaAnimazioneRadar();
+                fermaAutoRefreshRadar();
                 rimuoviLayerRadar();
                 aggiornaUIRadar();
                 return;
             }
+            radarCacheBust = Date.now();
             aggiornaUIRadar();
             if (!historyMode || radarSource === 'rainviewer') {
-                await inizializzaFrameRadar();
+                await inizializzaFrameRadar(true);
             }
             aggiornaRadarLayer();
+            avviaAutoRefreshRadar();
         }
 
         async function onCambiaSorgenteRadar(src) {
             fermaAnimazioneRadar();
             radarSource = src;
+            radarCacheBust = Date.now();
             aggiornaUIRadar();
             await inizializzaFrameRadar(src === 'rainviewer');
             aggiornaRadarLayer(false);
+            avviaAutoRefreshRadar();
         }
 
         async function onCambiaProdottoRadar(prod) {
             fermaAnimazioneRadar();
             radarProduct = prod;
+            radarCacheBust = Date.now();
             aggiornaUIRadar();
             if (!historyMode) {
                 await inizializzaFrameRadar();
             }
             aggiornaRadarLayer(false);
+            avviaAutoRefreshRadar();
         }
 
         function aggiornaOpacitaRadar(val) {
@@ -3850,10 +3907,12 @@
         async function ricaricaRadarManuale() {
             if (!radarEnabled) return;
             fermaAnimazioneRadar();
+            radarCacheBust = Date.now();
             if (!historyMode || radarSource === 'rainviewer') {
                 await inizializzaFrameRadar(true);
             }
             aggiornaRadarLayer(false);
+            avviaAutoRefreshRadar();
         }
 
         function onPreviewSliderRadar(val) {
@@ -3885,7 +3944,7 @@
             }
             const btn = document.getElementById('btn-radar-play');
             if (btn) {
-                btn.textContent = '▶ Anima 2h';
+                btn.textContent = '▶ 2h';
                 btn.classList.remove('playing');
             }
         }
